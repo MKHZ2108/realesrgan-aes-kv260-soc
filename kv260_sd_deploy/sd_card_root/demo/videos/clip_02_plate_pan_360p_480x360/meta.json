@@ -1,0 +1,8 @@
+{
+  "title": "360p Vehicle & Plate Pan (480x360 -> 960x720, 4 tiles)",
+  "fps": 6.0,
+  "width": 480,
+  "height": 360,
+  "frame_count": 14,
+  "source": "OpenALPR plate-a.jpg panning 480x360 CCTV blur + JPEG Q25"
+}

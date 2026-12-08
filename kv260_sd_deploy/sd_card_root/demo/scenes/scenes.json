@@ -1,0 +1,136 @@
+{
+  "scenes": [
+    {
+      "file": "scene_01_distant_plate.png",
+      "title": "Đường phố — Biển số từ rất xa (vector_01)",
+      "width": 1280,
+      "height": 720,
+      "presets": [
+        {
+          "label": "🎯 Biển số rất xa (vector_01)",
+          "x": 425,
+          "y": 249,
+          "w": 112,
+          "h": 76
+        },
+        {
+          "label": "🚘 Cả đuôi xe (224x152)",
+          "x": 370,
+          "y": 210,
+          "w": 224,
+          "h": 152
+        }
+      ]
+    },
+    {
+      "file": "scene_02_angle_plate.png",
+      "title": "Camera góc xiên — Soi biển số xe",
+      "width": 960,
+      "height": 540,
+      "presets": [
+        {
+          "label": "🎯 Biển số góc xiên",
+          "x": 436,
+          "y": 155,
+          "w": 112,
+          "h": 76
+        },
+        {
+          "label": "🚗 Phần đầu xe",
+          "x": 380,
+          "y": 110,
+          "w": 224,
+          "h": 160
+        }
+      ]
+    },
+    {
+      "file": "scene_03_highway_car.png",
+      "title": "Xe chạy cao tốc — Soi biển số",
+      "width": 960,
+      "height": 540,
+      "presets": [
+        {
+          "label": "🎯 Vùng biển số giữa xe",
+          "x": 408,
+          "y": 250,
+          "w": 144,
+          "h": 96
+        },
+        {
+          "label": "🛣️ Thân xe rộng",
+          "x": 340,
+          "y": 180,
+          "w": 256,
+          "h": 192
+        }
+      ]
+    },
+    {
+      "file": "scene_04_vn_car_plate.png",
+      "title": "Ô tô Việt Nam — Phóng to biển số",
+      "width": 800,
+      "height": 512,
+      "presets": [
+        {
+          "label": "🎯 Biển số xe VN",
+          "x": 320,
+          "y": 210,
+          "w": 160,
+          "h": 104
+        },
+        {
+          "label": "🚙 Cản trước/sau xe",
+          "x": 272,
+          "y": 160,
+          "w": 256,
+          "h": 192
+        }
+      ]
+    },
+    {
+      "file": "scene_05_astronaut_wide.png",
+      "title": "Phi hành gia — Soi khuôn mặt & chi tiết",
+      "width": 512,
+      "height": 512,
+      "presets": [
+        {
+          "label": "👨‍🚀 Khuôn mặt & mũ kính",
+          "x": 140,
+          "y": 50,
+          "w": 160,
+          "h": 144
+        },
+        {
+          "label": "🇺🇸 Huy hiệu cờ & tay áo",
+          "x": 340,
+          "y": 310,
+          "w": 144,
+          "h": 128
+        }
+      ]
+    },
+    {
+      "file": "scene_06_street_cctv_wide.png",
+      "title": "Camera đường phố CCTV — Soi vật thể xa",
+      "width": 480,
+      "height": 360,
+      "presets": [
+        {
+          "label": "🔍 Vùng trung tâm đường phố",
+          "x": 160,
+          "y": 100,
+          "w": 160,
+          "h": 120
+        },
+        {
+          "label": "🏢 Chi tiết tòa nhà/xe xa",
+          "x": 80,
+          "y": 60,
+          "w": 192,
+          "h": 144
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "360p Street CCTV Native (480x360 -> 960x720, 4 tiles)",
+  "fps": 6.25,
+  "width": 480,
+  "height": 360,
+  "frame_count": 16,
+  "source": "realbasicvsr_demo_001.mp4 native 480x360 (every 4th frame)"
+}

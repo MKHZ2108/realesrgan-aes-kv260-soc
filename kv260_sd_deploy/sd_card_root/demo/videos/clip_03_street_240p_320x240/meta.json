@@ -1,0 +1,8 @@
+{
+  "title": "240p Street CCTV Fast (320x240 -> 640x480, 2 tiles)",
+  "fps": 8.3,
+  "width": 320,
+  "height": 240,
+  "frame_count": 18,
+  "source": "realbasicvsr_demo_001.mp4 320x240 (every 3rd frame)"
+}
