@@ -32,3 +32,4 @@ desktop.ini
 *.key
 .petalinux_ssh*
 dfx_runtime.txt
+kv260_sd_deploy/sd_card_root/image.ub

@@ -56,7 +56,7 @@ python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode selftest
 
 ### 2. Chạy trên Board AMD Kria KV260 (Thẻ microSD FAT32)
 
-Copy toàn bộ **5 mục** trong [`kv260_sd_deploy/sd_card_root/`](kv260_sd_deploy/sd_card_root/) (`BOOT.BIN`, `boot.scr`, `image.ub`, `system.bit`, `demo/`) vào thư mục gốc thẻ microSD FAT32, cắm vào KV260, mở Serial PuTTY (`115200 8N1`) và chạy:
+Copy các mục trong [`kv260_sd_deploy/sd_card_root/`](kv260_sd_deploy/sd_card_root/) (`BOOT.BIN`, `boot.scr`, `system.bit`, `demo/`) và tải thêm `image.ub` (hoặc toàn bộ gói `kv260_sd_boot_v1.0.0.zip`) từ mục [**GitHub Releases (`v1.0.0`)**](https://github.com/MKHZ2108/realesrgan-aes-kv260-soc/releases/tag/v1.0.0) vào thư mục gốc thẻ microSD FAT32, cắm vào KV260, mở Serial PuTTY (`115200 8N1`) và chạy:
 
 ```sh
 mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd
@@ -116,7 +116,7 @@ realesrgan-aes-kv260-soc/
 └── kv260_sd_deploy/
     ├── petalinux_kieu1/                       # system-user.dtsi & build_petalinux_kieu1.sh
     └── sd_card_root/                          # Nội dung chép thẳng lên thẻ microSD FAT32
-        ├── BOOT.BIN, boot.scr, image.ub, system.bit
+        ├── BOOT.BIN, boot.scr, system.bit     # (+ image.ub từ gói Release v1.0.0)
         └── demo/                              # kv260_demo.py, hw_driver.py, pc_aes_tool.py, ảnh & video mẫu
 ```
 

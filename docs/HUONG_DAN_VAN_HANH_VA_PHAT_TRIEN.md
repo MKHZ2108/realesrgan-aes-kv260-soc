@@ -51,9 +51,7 @@ python pc_aes_tool.py decrypt --wrong-key output/01_vector01_plate_112x76_sr2x.k
 ## Phần 2 — Chạy thực tế trên Board AMD Kria KV260
 
 1. **Chuẩn bị thẻ nhớ microSD (định dạng `FAT32`)**:
-   Copy toàn bộ **5 mục** bên trong [`kv260_sd_deploy/sd_card_root/`](../kv260_sd_deploy/sd_card_root/) vào **thư mục gốc** của thẻ nhớ:
-   - `BOOT.BIN`, `image.ub`, `boot.scr`, `system.bit`, và thư mục `demo/`.
-   *(Nếu không clone các file nhị phân lớn bằng git, có thể tải gói `kv260_sd_boot_v1.0.0.zip` từ mục **GitHub Releases**).*
+   Copy các mục trong [`kv260_sd_deploy/sd_card_root/`](../kv260_sd_deploy/sd_card_root/) (`BOOT.BIN`, `boot.scr`, `system.bit`, thư mục `demo/`) và tải thêm `image.ub` (~58 MB) từ gói [**`kv260_sd_boot_v1.0.0.zip`** trong mục GitHub Releases (`v1.0.0`)](https://github.com/MKHZ2108/realesrgan-aes-kv260-soc/releases/tag/v1.0.0) vào **thư mục gốc** của thẻ nhớ (`BOOT.BIN`, `image.ub`, `boot.scr`, `system.bit`, `demo/`).
 2. **Kết nối KV260**:
    - Gắn thẻ nhớ vào khe SD trên Kria KV260, gạt công tắc boot về chế độ **SD Boot**.
    - Cắm USB UART mở **PuTTY / TeraTerm** tốc độ **`115200 8N1`**.
