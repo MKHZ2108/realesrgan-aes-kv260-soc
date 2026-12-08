@@ -1,0 +1,11 @@
+{
+  "model_bytes": 893328,
+  "workspace_bytes": 15744,
+  "input_bytes": 57,
+  "output_bytes": 210,
+  "width": 5,
+  "height": 3,
+  "input_stride": 19,
+  "output_stride": 35,
+  "num_rrdb": 1
+}

@@ -1,0 +1,11 @@
+esrgan_csr.sv
+esrgan_dma_mem.sv
+esrgan_mac_quad.sv
+esrgan_mac_array.sv
+esrgan_requant_unit.sv
+esrgan_conv_banks.sv
+esrgan_conv_engine.sv
+esrgan_simd_unit.sv
+esrgan_ctrl.sv
+esrgan_top.sv
+axi_R_ESRGAN_ACCELERATOR.v

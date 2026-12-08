@@ -1,0 +1,34 @@
+# Vivado generated projects, runs & XSim outputs
+Vivado/project/
+Vivado/*.log
+Vivado/*.jou
+Vivado/*.str
+ip/realesrgan_x2plus/out/
+**/xsim.dir/
+**/.Xil/
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime demo outputs (keep folder via .gitkeep)
+kv260_sd_deploy/sd_card_root/demo/output/*
+!kv260_sd_deploy/sd_card_root/demo/output/.gitkeep
+
+# OS & temporary artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Keys & sensitive credentials
+*.pem
+*.key
+.petalinux_ssh*
+dfx_runtime.txt
