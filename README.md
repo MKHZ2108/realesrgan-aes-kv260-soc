@@ -19,10 +19,11 @@ flowchart LR
     SR -->|pl_ps_irq0| PS
 ```
 
-- **Luồng bảo mật 3 chặng**:
-  1. **Stage 1 (`aes_final_ip_0 @ 100 MHz`)**: Giải mã `.kvec` và kiểm tra thẻ xác thực **128-bit GMAC Tag** — sai 1-bit ciphertext hoặc sai key sẽ **chặn Stage 2 ngay lập tức**.
-  2. **Stage 2 (`R_ESRGAN_ACCELERATOR @ 200 MHz`)**: Chạy tuần tự toàn bộ 23 khối RRDB (`352` lớp Conv 3×3 INT8, `1.088` DSP48E2, `48` URAM288 nội bộ giảm băng thông DDR), phóng đại RGB888 ×2 bit-exact (`0/102.144` byte sai khác), sau đó **xóa trắng (zeroize)** buffer bản rõ trong DDR.
-  3. **Stage 3 (`aes_final_ip_0 @ 100 MHz`)**: Mã hóa lại ảnh ×2 kèm GMAC Tag thành `*_sr2x.kvec`.
+- **Luồng bảo mật 4 chặng khép kín ngay trên board (đầu vào chỉ cần ảnh `.png`)**:
+  1. **Stage 1 (`Board SW AES-256-GCM Encrypt` → `aes_final_ip_0 @ 100 MHz`)**: Board tự mã hóa ảnh `.png` đầu vào với Nonce ngẫu nhiên, sau đó đẩy sang IP AES phần cứng giải mã & kiểm tra **128-bit GMAC Tag** — sai 1-bit ciphertext hoặc sai key sẽ **chặn Stage 2 ngay lập tức**.
+  2. **Stage 2 (`R_ESRGAN_ACCELERATOR @ 200 MHz`)**: Chạy tuần tự toàn bộ 23 khối RRDB (`352` lớp Conv 3×3 INT8, `1.088` DSP48E2, `48` URAM288 nội bộ), phóng đại RGB888 ×2 bit-exact (`0/102.144` byte sai khác), sau đó **xóa trắng (zeroize 4 KB-aligned)** buffer bản rõ trong DDR.
+  3. **Stage 3 (`aes_final_ip_0 @ 100 MHz`)**: IP AES phần cứng mã hóa lại ảnh ×2 kèm GMAC Tag thành `*_sr2x.kvec` + ảnh nhiễu `*_aes_encrypted.png`.
+  4. **Stage 4 (`Board SW AES-256-GCM Decrypt`)**: Giải mã `*_sr2x.kvec` trực tiếp thành ảnh rõ nét `*_sr2x_decrypted.png` và tự động ghi log đo đạc vào `demo/output/bao_cao_so_lieu.txt`.
 
 ---
 
@@ -60,10 +61,15 @@ Copy các mục trong [`kv260_sd_deploy/sd_card_root/`](kv260_sd_deploy/sd_card_
 
 ```sh
 mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd
+
+# Chạy ảnh theo số ngắn 1..16 (hoặc tên ngắn) qua đủ 4 chặng bảo mật
+python3 /mnt/sd/demo/kv260_demo.py --mode image --source 1
+
+# Hoặc mở Web Dashboard qua LAN
 sh /mnt/sd/demo/start.sh
 ```
 
-Sau đó truy cập **`http://192.168.137.2:8080`** từ trình duyệt laptop (cắm dây LAN, IP laptop `192.168.137.1`).
+`start.sh` tự động nhận card mạng (`end0`/`eth0`), xin IP động qua DHCP router (`udhcpc`) hoặc tự gán IP tĩnh fallback **`192.168.137.2:8080`** khi cắm dây LAN trực tiếp laptop (`192.168.137.1`).
 
 ### 3. Tái tạo Vivado Project, Xem Sơ đồ khối & Build Bitstream (Vivado 2025.2)
 

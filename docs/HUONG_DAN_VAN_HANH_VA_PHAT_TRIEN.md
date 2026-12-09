@@ -21,30 +21,44 @@ Mở trình duyệt tại **`http://localhost:8080`**:
 - **Tab So sánh cả ảnh**: Thử 16 ảnh trong `demo/images/`, bật/tắt AES-256-GCM hoặc thử giả lập tấn công sửa 1-bit ciphertext/key để kiểm chứng cơ chế **chặn AI khi sai GMAC Tag**.
 - **Tab Xử lý Video**: Chạy thử các chuỗi frame PNG trong `demo/videos/`.
 
-### 1.2 Chạy Self-Test hoặc Menu CLI trên Terminal
+### 1.2 Chạy Self-Test, CLI theo số ngắn (`1..16`) hoặc Menu `[0-6]`
 
 ```powershell
 # Tự kiểm tra bit-exact Real-ESRGAN (diff_count=0 vs vector_01_golden.raw) + AES-256-GCM TC16
 python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode selftest
 
-# Mở Menu tương tác [0-5] trên terminal
+# Chạy 1 ảnh qua đủ 4 chặng bảo mật (dùng số 1..16 hoặc tên ngắn, ví dụ 01_plate)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode image --source 1
+
+# Benchmark giới hạn N ảnh đầu & giải mã lại .kvec (thêm --wrong-key để test sai khóa)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode bench --limit 2
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode decrypt --source 1
+
+# Mở Menu tương tác [0-6] trên terminal ([6] Giải mã .kvec trực tiếp)
 python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim
 ```
 
-### 1.3 Công cụ mã hóa / giải mã file `.kvec` trên PC (`pc_aes_tool.py`)
+### 1.3 Công cụ mã hóa / giải mã file `.kvec` độc lập trên PC (`pc_aes_tool.py`)
 
 ```powershell
 cd kv260_sd_deploy/sd_card_root/demo
 
-# Mã hóa một ảnh PNG thành gói AES-256-GCM (.kvec) cho KV260 xử lý
-python pc_aes_tool.py encrypt images/01_vector01_plate_112x76.png encrypted_inputs/test_in.kvec
+# Mã hóa một ảnh PNG thành gói AES-256-GCM (.kvec)
+python pc_aes_tool.py encrypt images/01_plate.png output/01_plate_in.kvec
 
-# Giải mã kết quả *_sr2x.kvec từ KV260 trả về PNG rõ nét
-python pc_aes_tool.py decrypt output/01_vector01_plate_112x76_sr2x.kvec
+# Giải mã kết quả *_sr2x.kvec từ KV260/Sim trả về PNG rõ nét
+python pc_aes_tool.py decrypt output/01_plate_sr2x.kvec
 
 # Thử sai key 1-bit (phần mềm sẽ từ chối giải mã)
-python pc_aes_tool.py decrypt --wrong-key output/01_vector01_plate_112x76_sr2x.kvec
+python pc_aes_tool.py decrypt --wrong-key output/01_plate_sr2x.kvec
 ```
+
+### 1.4 Công cụ xử lý ảnh cho KV260 trên Windows & báo cáo tự động
+
+- Trong [`kv260_sd_deploy/sd_card_root/demo/images/`](../kv260_sd_deploy/sd_card_root/demo/images/) có sẵn 2 tiện ích nhấp đúp / kéo-thả trên Windows:
+  - **`CHUYEN_ANH_PNG.bat` (`convert_to_png.py`)**: Tự chuyển `.jpg`/`.bmp`/`.webp` trong thư mục ảnh thành `.png` không nén giữ nguyên độ phân giải gốc (cất ảnh gốc vào `_originals/`).
+  - **`DOWNSCALE_1_TILE.bat` (`downscale_1_tile.py`)**: Thu nhỏ ảnh lớn xuống tối đa 1 tile phần cứng (`<= 256×256`, cạnh chẵn) thành `*_1tile.png` để KV260 xử lý nhanh (~5–35 giây/ảnh).
+- Mọi kết quả benchmark/đo đạc được tự động lưu thành báo cáo text tại `demo/output/bao_cao_so_lieu.txt`.
 
 ---
 
@@ -55,7 +69,7 @@ python pc_aes_tool.py decrypt --wrong-key output/01_vector01_plate_112x76_sr2x.k
 2. **Kết nối KV260**:
    - Gắn thẻ nhớ vào khe SD trên Kria KV260, gạt công tắc boot về chế độ **SD Boot**.
    - Cắm USB UART mở **PuTTY / TeraTerm** tốc độ **`115200 8N1`**.
-   - Cắm dây LAN trực tiếp tới laptop (cài IP tĩnh laptop `192.168.137.1`, Subnet `255.255.255.0`).
+   - Cắm dây LAN qua router (DHCP tự cấp IP) hoặc cắm trực tiếp tới laptop (cài IP tĩnh laptop `192.168.137.1`, Subnet `255.255.255.0`).
 3. **Khởi chạy trên Console KV260** (đăng nhập `root` / `root` hoặc `petalinux` rồi `sudo su`):
 
 ```sh
@@ -63,7 +77,7 @@ mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd   # nếu là mmcblk1p1 thì đ
 sh /mnt/sd/demo/start.sh
 ```
 
-Mở trình duyệt trên laptop truy cập **`http://192.168.137.2:8080`** (hoặc chạy CLI bằng `python3 /mnt/sd/demo/kv260_demo.py`). Chi tiết thêm các cờ CLI xem ở [`HUONG_DAN_CHAY.md`](../kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md).
+`start.sh` tự dò giao diện mạng (`end0` hoặc `eth0`), thử nhận IP qua DHCP (`udhcpc`) và tự fallback về `192.168.137.2:8080` nếu nối trực tiếp LAN. Mở trình duyệt truy cập địa chỉ IP hiển thị trên PuTTY (hoặc chạy CLI bằng `python3 /mnt/sd/demo/kv260_demo.py`). Chi tiết thêm các cờ CLI xem ở [`HUONG_DAN_CHAY.md`](../kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md).
 
 ---
 

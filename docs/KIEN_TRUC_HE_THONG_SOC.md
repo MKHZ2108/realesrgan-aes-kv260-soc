@@ -54,23 +54,24 @@ flowchart LR
 
 Trong [`kv260_sd_deploy/petalinux_kieu1/system-user.dtsi`](../kv260_sd_deploy/petalinux_kieu1/system-user.dtsi):
 
-- **`reserved-memory` (`esrgan_dma_pool@6c000000`)**: Dành riêng **64 MB** liên tục trong `DDR_LOW` (`0x6C00_0000` – `0x6FFF_FFFF`, cờ `no-map`) để driver Python (`hw_driver.py`) ánh xạ trực tiếp qua `/dev/mem` cho Model (`x2plus_v4.bin` ~16.8 MB), Workspace DDR, Input Buffer và Output Buffer.
+- **`reserved-memory` (`esrgan_dma_pool@6c000000`)**: Dành riêng **64 MB** liên tục trong `DDR_LOW` (`0x6C00_0000` – `0x6FFF_FFFF`, cờ `no-map`) để driver Python (`hw_driver.py`) ánh xạ trực tiếp qua `/dev/mem` (`O_SYNC`, căn lề ghi/đọc 64-byte / 32-bit và xóa trắng 4 KB-aligned an toàn trên ARM64) cho Model (`x2plus_v4.bin` ~16.8 MB), Workspace DDR, Input Buffer và Output Buffer.
 - **Tài nguyên Linux & PL**: Bật `uart1` (`ttyPS0 @ 115200`), `sdhci1` (`mmc0`), `gem3` Gigabit Ethernet (`DP83867 PHY`), `fclk` giữ `pl_clk0 = 100 MHz` và `pl_clk1 = 200 MHz` luôn hoạt động.
 
 ---
 
-## 3. Luồng xử lý bảo mật End-to-End 3 chặng
+## 3. Luồng xử lý bảo mật End-to-End 4 chặng
 
-Được cài đặt trong [`kv260_sd_deploy/sd_card_root/demo/hw_driver.py`](../kv260_sd_deploy/sd_card_root/demo/hw_driver.py) và [`kv260_sd_deploy/sd_card_root/demo/kv260_demo.py`](../kv260_sd_deploy/sd_card_root/demo/kv260_demo.py):
+Được cài đặt trong [`kv260_sd_deploy/sd_card_root/demo/hw_driver.py`](../kv260_sd_deploy/sd_card_root/demo/hw_driver.py) và [`kv260_sd_deploy/sd_card_root/demo/kv260_demo.py`](../kv260_sd_deploy/sd_card_root/demo/kv260_demo.py) (đầu vào chỉ cần ảnh `.png` bình thường trong `demo/images/`):
 
-1. **Stage 1 — Giải mã & Xác thực đầu vào (`aes_final_ip_0 @ 0xA001_0000`)**:
-   - Đọc tệp `.kvec` (Magic, Width, Height, 96-bit IV, AAD, Ciphertext, 128-bit GMAC Tag).
-   - IP phần cứng `AES-256-GCM` thực hiện giải mã và sinh thẻ xác thực **Tag**; driver đối chiếu Tag từng byte. **Nếu sai khóa hoặc sai dù chỉ 1 bit dữ liệu, Stage 2 bị chặn hoàn toàn (fail-closed).**
+1. **Stage 1 — Mã hóa SW đầu vào & Giải mã/Xác thực HW (`aes_final_ip_0 @ 0xA001_0000`)**:
+   - Ảnh `.png` được mã hóa phần mềm kèm Nonce ngẫu nhiên, sau đó nạp qua IP phần cứng `AES-256-GCM` để giải mã và xác thực **128-bit GMAC Tag**; driver đối chiếu Tag từng byte. **Nếu sai khóa hoặc sai dù chỉ 1 bit dữ liệu, Stage 2 bị chặn hoàn toàn (fail-closed).**
 2. **Stage 2 — Tăng tốc AI & Xóa trắng DDR (`R_ESRGAN_ACCELERATOR @ 0xA000_0000`)**:
    - Ảnh giải mã được nạp vào vùng DDR Input; phần cứng Real-ESRGAN thực thi tuần tự **352 lớp tích chập + 279 LeakyReLU + 93 Residual Add** (`23` khối RRDB, INT8 bit-exact).
-   - Ngay sau khi xuất kết quả ×2, vùng đệm bản rõ trong DDR được **xóa trắng (zeroize)**.
+   - Ngay sau khi xuất kết quả ×2, vùng đệm bản rõ trong DDR được **xóa trắng (zeroize căn lề 4 KB)**.
 3. **Stage 3 — Mã hóa lại ảnh siêu phân giải (`aes_final_ip_0 @ 0xA001_0000`)**:
-   - Ảnh đầu ra ×2 được mã hóa lại ngay trên phần cứng AES-256-GCM kèm Tag 128-bit mới và đóng gói thành `*_sr2x.kvec`.
+   - Ảnh đầu ra ×2 được mã hóa lại ngay trên phần cứng AES-256-GCM kèm Tag 128-bit mới, xuất `*_sr2x.kvec` và ảnh nhiễu `*_aes_encrypted.png`.
+4. **Stage 4 — Giải mã kiểm chứng đầu ra (`aes_gcm_ref.py`)**:
+   - Giải mã `*_sr2x.kvec` thành ảnh rõ nét `*_sr2x_decrypted.png` để mở xem trực tiếp, đồng thời tự động ghi số liệu đo vào `demo/output/bao_cao_so_lieu.txt`.
 
 ---
 

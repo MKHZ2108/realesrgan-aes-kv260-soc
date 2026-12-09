@@ -17,9 +17,11 @@ ip/realesrgan_x2plus/out/
 *.py[cod]
 *.egg-info/
 
-# Runtime demo outputs (keep folder via .gitkeep)
+# Runtime demo outputs & image helper backups (keep output folder via .gitkeep)
 kv260_sd_deploy/sd_card_root/demo/output/*
 !kv260_sd_deploy/sd_card_root/demo/output/.gitkeep
+kv260_sd_deploy/sd_card_root/demo/images/_originals/
+kv260_sd_deploy/sd_card_root/demo/images/_originals_fullsize/
 
 # OS & temporary artifacts
 .DS_Store

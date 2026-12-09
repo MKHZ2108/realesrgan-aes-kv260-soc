@@ -262,10 +262,38 @@ class _MMIO:
         struct.pack_into("<I", self.mm, offset, val & 0xFFFFFFFF)
 
     def write_bytes(self, offset: int, data: bytes) -> None:
-        self.mm[offset : offset + len(data)] = data
+        n = len(data)
+        if n == 0:
+            return
+        if (offset & 63) == 0:
+            rem = n & 63
+            if rem:
+                pad = 64 - rem
+                if offset + n + pad <= self.size:
+                    data = data + (b"\x00" * pad)
+                    n += pad
+            if (n & 63) == 0:
+                self.mm[offset : offset + n] = data
+                return
+        # Safe fallback: 32-bit aligned word writes (never unaligned on ARM64 Device memory)
+        rem4 = n & 3
+        if rem4:
+            data = data + (b"\x00" * (4 - rem4))
+        for i in range(0, len(data), 4):
+            struct.pack_into("<I", self.mm, offset + i, struct.unpack_from("<I", data, i)[0])
 
     def read_bytes(self, offset: int, length: int) -> bytes:
-        return self.mm[offset : offset + length]
+        if length <= 0:
+            return b""
+        if (offset & 63) == 0:
+            aligned_len = (length + 63) & ~63
+            if offset + aligned_len <= self.size:
+                return self.mm[offset : offset + aligned_len][:length]
+        aligned4 = (length + 3) & ~3
+        buf = bytearray(aligned4)
+        for i in range(0, aligned4, 4):
+            struct.pack_into("<I", buf, i, struct.unpack_from("<I", self.mm, offset + i)[0])
+        return bytes(buf[:length])
 
     def close(self) -> None:
         self.mm.close()
@@ -291,6 +319,7 @@ class RealESRGANHardware:
             )
 
         self._aes_key_words = _resolve_aes_key_words()
+        self.aes_key_bytes = struct.pack(">8I", *self._aes_key_words)
         self._lock_fd = -1
         if fcntl is not None:
             lock_fd = os.open("/tmp/realesrgan_aes_soc.lock", os.O_CREAT | os.O_RDWR, 0o600)
@@ -750,12 +779,12 @@ class RealESRGANHardware:
         }
 
     def zeroize_ddr_io(self, in_bytes: int = 0, out_bytes: int = 0) -> None:
-        """Wipe plaintext input/output buffers in DDR_LOW immediately after processing."""
+        """Wipe plaintext input/output buffers in DDR_LOW (4 KB aligned for ARM64 O_SYNC)."""
         if in_bytes > 0:
-            n_in = min(in_bytes, IN_SLOT_BYTES)
+            n_in = min((in_bytes + 4095) & ~4095, IN_SLOT_BYTES)
             self.pool.write_bytes(IN_PHYS - DDR_POOL_BASE, b"\x00" * n_in)
         if out_bytes > 0:
-            n_out = min(out_bytes, OUT_SLOT_BYTES)
+            n_out = min((out_bytes + 4095) & ~4095, OUT_SLOT_BYTES)
             self.pool.write_bytes(OUT_PHYS - DDR_POOL_BASE, b"\x00" * n_out)
 
     def aes_decrypt_kvec_hw(
@@ -969,6 +998,7 @@ class SimAccelerator:
         self.model_load_ms = 12.4
         self._aes_key_words = _resolve_aes_key_words()
         self._aes_key_bytes = struct.pack(">8I", *self._aes_key_words)
+        self.aes_key_bytes = self._aes_key_bytes
         self.health = {
             "fpga_state": "simulated (no FPGA hardware)",
             "devmem_exists": False,

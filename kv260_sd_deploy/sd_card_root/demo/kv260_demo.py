@@ -25,6 +25,10 @@ DEMO_DIR = os.path.dirname(os.path.abspath(__file__))
 if DEMO_DIR not in sys.path:
     sys.path.insert(0, DEMO_DIR)
 
+from aes_gcm_ref import (  # noqa: E402
+    decrypt_kvec_to_rgb_sw,
+    encrypt_rgb_to_kvec_sw,
+)
 from hw_driver import open_accelerator, probe_board_health  # noqa: E402
 from metrics import (  # noqa: E402
     append_benchmark_csv,
@@ -110,6 +114,19 @@ def scan_images(demo_dir: str) -> List[Dict[str, Any]]:
     return items
 
 
+def scan_kvec_files(demo_dir: str) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for sub in ("output", "encrypted_inputs"):
+        d = os.path.join(demo_dir, sub)
+        if not os.path.isdir(d):
+            continue
+        for fname in sorted(os.listdir(d)):
+            if fname.lower().endswith(".kvec"):
+                p = os.path.join(d, fname)
+                items.append({"name": f"{sub}/{fname}", "path": p, "bytes": os.path.getsize(p)})
+    return items
+
+
 def scan_videos(demo_dir: str) -> List[Dict[str, Any]]:
     vid_dir = os.path.join(demo_dir, "videos")
     if not os.path.isdir(vid_dir):
@@ -191,8 +208,30 @@ class DemoEngine:
         self.enc_in_dir = os.path.join(demo_dir, "encrypted_inputs")
         self.out_dir = os.path.join(demo_dir, "output")
         self.csv_path = os.path.join(self.out_dir, "benchmark.csv")
+        self.report_txt_path = os.path.join(self.out_dir, "bao_cao_so_lieu.txt")
         os.makedirs(self.out_dir, exist_ok=True)
         self.last_selftest: Optional[Dict[str, Any]] = None
+
+    def append_report_txt(self, section_title: str, body: str) -> str:
+        """Append clean thesis measurement & security notes to demo/output/bao_cao_so_lieu.txt."""
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        h = self.acc.health or {}
+        pl0 = f"{h['pl0_hz'] / 1e6:.2f} MHz" if h.get("pl0_hz") else "N/A"
+        pl1 = f"{h['pl1_hz'] / 1e6:.2f} MHz" if h.get("pl1_hz") else "N/A"
+        hdr = (
+            f"\n########################################################################\n"
+            f"# [{ts}] {section_title}\n"
+            f"# Backend: {self.acc.backend_name} | pl0={pl0} | pl1={pl1} | "
+            f"Model={self.acc.model_size:,} B ({self.acc.model_load_ms:.2f} ms)\n"
+            f"########################################################################\n"
+        )
+        os.makedirs(self.out_dir, exist_ok=True)
+        with open(self.report_txt_path, "a", encoding="utf-8") as f:
+            f.write(hdr)
+            f.write(body.rstrip() + "\n")
+        if hasattr(os, "sync"):
+            os.sync()
+        return self.report_txt_path
 
     def _record_history(self, row: Dict[str, Any]) -> None:
         with self.history_lock:
@@ -285,13 +324,21 @@ class DemoEngine:
             ai_input_rgb = roi_rgb
 
             if use_aes:
-                enc_in = self.acc.aes_encrypt_rgb_to_kvec_hw(roi_rgb, rw, rh, label_roi + ":in")
-                in_kvec = enc_in.pop("kvec_bytes")
-                enc_in.pop("encrypted_rgb", None)
+                t_sw_enc0 = time.perf_counter()
+                in_kvec, _in_enc = encrypt_rgb_to_kvec_sw(
+                    roi_rgb,
+                    rw,
+                    rh,
+                    label_roi + ":in",
+                    key32=self.acc.aes_key_bytes,
+                    base_nonce12=os.urandom(12),
+                )
+                sw_enc_ms = round((time.perf_counter() - t_sw_enc0) * 1000.0, 2)
                 dec_in = self.acc.aes_decrypt_kvec_hw(in_kvec, tamper_input=tamper)
                 dec_in.pop("encrypted_rgb", None)
                 dec_in.pop("aad20", None)
                 dec_in.pop("base_nonce12", None)
+                dec_in["sw_enc_ms"] = sw_enc_ms
                 if not dec_in["auth_ok"]:
                     dec_in.pop("rgb", None)
                     pipe_ms = (time.perf_counter() - t_pipe0) * 1000.0
@@ -302,7 +349,7 @@ class DemoEngine:
                         "tamper_simulated": tamper,
                         "tamper_detected": True,
                         "tamper_proof_passed": True,
-                        "input_source": "encrypted ROI in DDR",
+                        "input_source": "SW-encrypted ROI on board",
                         "ddr_zeroized": True,
                         "aes_ip_id": dec_in["aes_ip_id"],
                         "hw_cycles": dec_in["hw_cycles"],
@@ -310,6 +357,7 @@ class DemoEngine:
                         "total_blocks": dec_in["total_blocks"],
                         "gmac_tag": dec_in["gmac_tag"],
                         "aes_ms": dec_in["dec_ms"],
+                        "sw_aes_ms": sw_enc_ms,
                         "stage1_in": dec_in,
                     }
                     row_blk = {
@@ -351,6 +399,11 @@ class DemoEngine:
                         "roi_in_b64": base64.b64encode(encode_png_bytes(roi_rgb, rw, rh)).decode("ascii"),
                     }
                 ai_input_rgb = dec_in.pop("rgb")
+                dec_in["in_diff_bytes"] = (
+                    0
+                    if ai_input_rgb == roi_rgb
+                    else sum(1 for a, b in zip(roi_rgb, ai_input_rgb) if a != b)
+                )
 
             r1 = self.acc.infer_rgb(ai_input_rgb, rw, rh)
             hw_ms = float(r1["hw_ms"])
@@ -378,7 +431,7 @@ class DemoEngine:
                     "tamper_simulated": False,
                     "tamper_detected": False,
                     "tamper_proof_passed": enc_out["tamper_proof_passed"],
-                    "input_source": "encrypted ROI in DDR",
+                    "input_source": f"SW-encrypted ROI on board",
                     "ddr_zeroized": True,
                     "stage1_in": dec_in,
                     "stage3_out": enc_out,
@@ -393,6 +446,7 @@ class DemoEngine:
                     "gmac_tag": enc_out["gmac_tag"],
                     "sha256_prefix": enc_out["sha256_prefix"],
                     "aes_ms": round(dec_in["dec_ms"] + enc_out["enc_ms"], 2),
+                    "sw_aes_ms": round(dec_in.get("sw_enc_ms", 0.0), 2),
                 }
             else:
                 aes_info = {
@@ -473,8 +527,8 @@ class DemoEngine:
         progress_cb: Optional[Callable[[int, int], None]] = None,
     ) -> Dict[str, Any]:
         stem = os.path.splitext(name.replace("/", "_"))[0]
-        kvec_in_path = os.path.join(self.enc_in_dir, f"{stem}.kvec")
         t_pipe0 = time.perf_counter()
+        raw_rgb, w, h = load_png_rgb(img_path)
 
         with self.lock:
             dec_in: Optional[Dict[str, Any]] = None
@@ -483,23 +537,25 @@ class DemoEngine:
             encrypted_rgb: Optional[bytes] = None
 
             if use_aes:
-                # STAGE 1: Load encrypted .kvec input (or auto-encrypt if none), then HW AES decrypt + auth gate
-                if os.path.isfile(kvec_in_path):
-                    with open(kvec_in_path, "rb") as f:
-                        in_kvec = f.read()
-                    input_source = f"encrypted_inputs/{stem}.kvec"
-                else:
-                    raw_rgb, raw_w, raw_h = load_png_rgb(img_path)
-                    enc_in = self.acc.aes_encrypt_rgb_to_kvec_hw(raw_rgb, raw_w, raw_h, name + ":in")
-                    in_kvec = enc_in.pop("kvec_bytes")
-                    enc_in.pop("encrypted_rgb", None)
-                    input_source = "auto-encrypted in DDR"
+                # STAGE 1a: Normal input PNG -> Board SW AES-256-GCM Encrypt (with random nonce)
+                t_sw_enc0 = time.perf_counter()
+                in_kvec, _in_enc = encrypt_rgb_to_kvec_sw(
+                    raw_rgb,
+                    w,
+                    h,
+                    f"{name}:in",
+                    key32=self.acc.aes_key_bytes,
+                    base_nonce12=os.urandom(12),
+                )
+                sw_enc_ms = round((time.perf_counter() - t_sw_enc0) * 1000.0, 2)
+                input_source = f"SW-encrypted {name} on board"
 
+                # STAGE 1b: FPGA HW AES Decrypt & Zero-Trust Gate (0xA001_0000)
                 dec_in = self.acc.aes_decrypt_kvec_hw(in_kvec, tamper_input=tamper)
                 dec_in.pop("encrypted_rgb", None)
                 dec_in.pop("aad20", None)
                 dec_in.pop("base_nonce12", None)
-                w, h = dec_in["width"], dec_in["height"]
+                dec_in["sw_enc_ms"] = sw_enc_ms
 
                 # Zero-Trust Auth Gate: reject tampered input BEFORE AI runs
                 if not dec_in["auth_ok"]:
@@ -520,6 +576,7 @@ class DemoEngine:
                         "total_blocks": dec_in["total_blocks"],
                         "gmac_tag": dec_in["gmac_tag"],
                         "aes_ms": dec_in["dec_ms"],
+                        "sw_aes_ms": sw_enc_ms,
                         "stage1_in": dec_in,
                     }
                     row_blk = {
@@ -560,8 +617,11 @@ class DemoEngine:
                         "out_kvec_path": "",
                     }
                 rgb = dec_in.pop("rgb")
+                dec_in["in_diff_bytes"] = (
+                    0 if rgb == raw_rgb else sum(1 for a, b in zip(raw_rgb, rgb) if a != b)
+                )
             else:
-                rgb, w, h = load_png_rgb(img_path)
+                rgb = raw_rgb
                 input_source = "plaintext PNG (--no-aes)"
 
             # STAGE 2: Real-ESRGAN FPGA 2x + DDR Plaintext Zeroize
@@ -596,6 +656,7 @@ class DemoEngine:
                     "gmac_tag": enc_out["gmac_tag"],
                     "sha256_prefix": enc_out["sha256_prefix"],
                     "aes_ms": round(dec_in["dec_ms"] + enc_out["enc_ms"], 2),
+                    "sw_aes_ms": round(dec_in.get("sw_enc_ms", 0.0), 2),
                 }
             else:
                 aes_info = {
@@ -622,11 +683,45 @@ class DemoEngine:
         sr_path = ""
         aes_enc_path = ""
         out_kvec_path = ""
+        decrypted_path = ""
         if save_outputs:
             if out_kvec is not None:
                 out_kvec_path = os.path.join(self.out_dir, f"{stem}_sr2x.kvec")
                 with open(out_kvec_path, "wb") as f:
                     f.write(out_kvec)
+                if not self.strict_enc:
+                    # STAGE 4: Decrypt .kvec directly on board in Python -> viewable PNG
+                    t_sw0 = time.perf_counter()
+                    sw_dec = decrypt_kvec_to_rgb_sw(out_kvec, key32=self.acc.aes_key_bytes)
+                    sw_dec_ms = round((time.perf_counter() - t_sw0) * 1000.0, 2)
+                    if sw_dec["auth_ok"]:
+                        if sw_dec["rgb"] == res["rgb"]:
+                            sw_diff = 0
+                            sw_exact = len(res["rgb"])
+                        else:
+                            sw_diff = sum(1 for a, b in zip(res["rgb"], sw_dec["rgb"]) if a != b)
+                            sw_exact = len(res["rgb"]) - sw_diff
+                        decrypted_path = os.path.join(self.out_dir, f"{stem}_sr2x_decrypted.png")
+                        save_png_rgb(decrypted_path, sw_dec["rgb"], ow, oh)
+                        aes_info["stage4_sw_dec"] = {
+                            "passed": (sw_diff == 0),
+                            "tag_match_blocks": sw_dec["tag_match_blocks"],
+                            "total_blocks": sw_dec["total_blocks"],
+                            "exact_bytes": sw_exact,
+                            "diff_bytes": sw_diff,
+                            "dec_ms": sw_dec_ms,
+                            "path": decrypted_path,
+                        }
+                    else:
+                        aes_info["stage4_sw_dec"] = {
+                            "passed": False,
+                            "tag_match_blocks": sw_dec["tag_match_blocks"],
+                            "total_blocks": sw_dec["total_blocks"],
+                            "exact_bytes": 0,
+                            "diff_bytes": len(res["rgb"]),
+                            "dec_ms": sw_dec_ms,
+                            "path": "",
+                        }
             if encrypted_rgb is not None:
                 aes_enc_path = os.path.join(self.out_dir, f"{stem}_aes_encrypted.png")
                 save_png_rgb(aes_enc_path, encrypted_rgb, ow, oh)
@@ -681,6 +776,7 @@ class DemoEngine:
             "sr_path": sr_path,
             "aes_enc_path": aes_enc_path,
             "out_kvec_path": out_kvec_path,
+            "decrypted_path": decrypted_path,
         }
         if return_b64:
             out["bicubic_b64"] = base64.b64encode(encode_png_bytes(bic_rgb, ow, oh)).decode("ascii")
@@ -690,13 +786,62 @@ class DemoEngine:
                 out["aes_enc_b64"] = base64.b64encode(encode_png_bytes(encrypted_rgb, ow, oh)).decode("ascii")
         return out
 
+    def decrypt_kvec_file_on_board(
+        self, kvec_path: str, wrong_key: bool = False
+    ) -> Dict[str, Any]:
+        """Decrypt and GMAC-verify a `.kvec` file on-board using Python AES-256-GCM."""
+        cand = kvec_path
+        if not os.path.isfile(cand):
+            for base_dir in (self.demo_dir, self.out_dir, self.enc_in_dir):
+                p = os.path.join(base_dir, kvec_path)
+                if os.path.isfile(p):
+                    cand = p
+                    break
+        if not os.path.isfile(cand):
+            raise FileNotFoundError(f"Encrypted .kvec file not found: {kvec_path}")
+
+        key = bytearray(self.acc.aes_key_bytes)
+        if wrong_key:
+            key[0] ^= 0x01
+        with open(cand, "rb") as f:
+            blob = f.read()
+        t0 = time.perf_counter()
+        res = decrypt_kvec_to_rgb_sw(blob, key32=bytes(key))
+        dec_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        out_png = ""
+        if res["auth_ok"]:
+            stem = os.path.splitext(os.path.basename(cand))[0]
+            out_png = os.path.join(self.out_dir, f"{stem}_board_decrypted.png")
+            save_png_rgb(out_png, res["rgb"], res["width"], res["height"])
+            if hasattr(os, "sync"):
+                os.sync()
+
+        return {
+            "source_path": cand,
+            "out_png": out_png,
+            "wrong_key": wrong_key,
+            "auth_ok": res["auth_ok"],
+            "width": res["width"],
+            "height": res["height"],
+            "total_bytes": res["total_bytes"],
+            "total_blocks": res["total_blocks"],
+            "tag_match_blocks": res["tag_match_blocks"],
+            "dec_ms": dec_ms,
+            "gmac_tag": res["gmac_tag"],
+            "ct_hex": res["encrypted_rgb"][:16].hex(),
+            "pt_hex": res["rgb"][:16].hex() if res["auth_ok"] else "",
+        }
+
     def run_all_images(
-        self, use_aes: bool = True, show_progress: bool = False
+        self, use_aes: bool = True, show_progress: bool = False, limit: int = 0
     ) -> List[Dict[str, Any]]:
         results = []
         items = scan_images(self.demo_dir)
+        if limit > 0:
+            items = items[:limit]
         for idx, item in enumerate(items, 1):
-            cb = _make_cli_progress(f"[{idx}/{len(items)}] {item['name']}") if show_progress else None
+            cb = _make_cli_progress(f"[{idx}/{len(items)}] {item['name'][:22]}") if show_progress else None
             r = self.run_frame_or_image(
                 item["path"],
                 item["name"],
@@ -710,6 +855,14 @@ class DemoEngine:
             )
             if show_progress:
                 _clear_cli_progress()
+                aes_ms = r.get("aes", {}).get("aes_ms", 0.0)
+                st = "OK" if (not use_aes or r.get("aes", {}).get("aes_ok")) else "FAIL"
+                nm = _trunc(os.path.splitext(item["name"])[0], 16)
+                print(
+                    f"  [{idx:2d}/{len(items):2d}] {nm:<16s} | FPGA={r['hw_ms']:7.1f}ms"
+                    f" | AES={aes_ms:6.1f}ms | Lap={r['lap_gain_pct']:+5.1f}% | {st}",
+                    flush=True,
+                )
             results.append(r)
         return results
 
@@ -1445,65 +1598,247 @@ def _ascii_table(title: str, headers: List[str], rows: List[List[str]]) -> str:
     return "\n".join(lines)
 
 
-def _print_result_summary(r: Dict[str, Any]) -> None:
+def _trunc(s: str, width: int) -> str:
+    return s if len(s) <= width else (s[: width - 2] + "..")
+
+
+def _format_selftest_report(rep: Dict[str, Any]) -> str:
+    h = rep.get("health", {})
+    v = rep.get("vector_01", {})
+    a = rep.get("aes_tc16", {})
+    pl0 = f"{h['pl0_hz'] / 1e6:.2f} MHz" if h.get("pl0_hz") else "N/A"
+    pl1 = f"{h['pl1_hz'] / 1e6:.2f} MHz" if h.get("pl1_hz") else "N/A"
+    bar = "=" * 72
+    lines = [
+        bar,
+        f" KIEM TRA MẠCH & BIT-EXACT SELF-TEST [{rep.get('backend', '')}]",
+        bar,
+        f"  Trang thai FPGA : {h.get('fpga_state', 'unknown')} | Clock pl0={pl0}, pl1={pl1}",
+        f"  Model nap DDR   : {rep.get('model_bytes', 0):,} B trong {rep.get('model_load_ms', 0):.2f} ms",
+        f"  Real-ESRGAN     : {v.get('in_size')} -> {v.get('out_size')} | HW={v.get('hw_ms', 0):.2f} ms | Layer={v.get('layer_index')}/351",
+        f"  Bit-Exact Gold  : {v.get('exact_bytes', 0):,}/{v.get('total_bytes', 0):,} B | Diff={v.get('diff_count', 0)} | MaxErr={v.get('max_abs_err', 0)} ({'PASS' if v.get('passed') else 'FAIL'})",
+        f"  AES-256-GCM TC16: Enc={a.get('encrypt_ok')} | Dec={a.get('decrypt_ok')} | TamperReject={a.get('tamper_reject_ok')}",
+        f"  TC16 Tag Hex    : {a.get('tag_hex', '-')}",
+        f"  KET LUAN CHUNG  : {'PASS (DAT 100%)' if rep.get('overall_pass') else 'FAIL'}",
+        bar,
+    ]
+    return "\n".join(lines)
+
+
+def _format_result_summary(r: Dict[str, Any], report_txt_path: str = "") -> str:
     aes = r.get("aes", {})
+    bar = "=" * 72
+    lines: List[str] = []
     if r.get("ai_blocked"):
         s1 = aes.get("stage1_in", {})
-        alert_rows = [
-            ["Input Source", f"{aes.get('input_source', '-')}"],
-            ["Hardware IP", f"ID={aes.get('aes_ip_id', '0xAE52')} @ 0xA001_0000 | {aes.get('hw_cycles', 0)} cycles/block"],
-            ["HW Auth Check", f"TAG_MATCH={s1.get('tag_match_blocks', 0)}/{s1.get('total_blocks', 0)} (1-bit tamper REJECTED!)"],
-            ["Zero-Trust Action", "Real-ESRGAN FPGA AI WAS BLOCKED (hw_ms = 0.00 ms) - Untrusted data rejected"],
-            ["Block #0 GMAC Tag", f"{aes.get('gmac_tag', '-')}"],
-        ]
-        print()
-        print(_ascii_table(f"SECURITY ALERT: TAMPER DETECTED [{r['name']}]", ["Security Gate", "Hardware Result"], alert_rows))
-        return
+        lines.extend([
+            "",
+            bar,
+            f" CANH BAO BAO MAT: PHAT HIEN SUA DOI DAU VAO [{_trunc(r['name'], 28)}]",
+            bar,
+            f"  Nguon dau vao : {aes.get('input_source', '-')}",
+            f"  IP AES-GCM    : {aes.get('aes_ip_id', '0xAE52')} @ 0xA001_0000 ({aes.get('hw_cycles', 0)} cyc/blk)",
+            f"  Xac thuc HW   : TAG_MATCH={s1.get('tag_match_blocks', 0)}/{s1.get('total_blocks', 0)} -> TU CHOI",
+            "  Zero-Trust    : DA CHAN REAL-ESRGAN FPGA (hw_ms = 0.00 ms)",
+            f"  Block #0 Tag  : {aes.get('gmac_tag', '-')}",
+            bar,
+        ])
+        return "\n".join(lines)
 
-    title1 = f"STAGE 2: REAL-ESRGAN x2plus INT8 [{r['backend']}] - {r['name']}"
-    rows1 = [
-        ["Resolution", f"{r['in_w']}x{r['in_h']} -> {r['out_w']}x{r['out_h']} (Bicubic 2x)", f"{r['out_w']}x{r['out_h']} (Tiles={r['tiles']}, Layer={r['layer_index']}/352)", "2x scale"],
-        ["Latency / Speed", "CPU reference", f"HW={r['hw_ms']:.2f} ms | Tot={r['total_ms']:.2f} ms", f"{r['fps']:.2f} FPS ({r['kpix_per_s']:.1f} kPix/s)"],
-        ["Laplacian Sharpness", f"{r['lap_bicubic']:.2f}", f"{r['lap_sr']:.2f}", f"{r['lap_gain_pct']:+.1f}%"],
-        ["Tenengrad Edge", f"{r['ten_bicubic']:.2f}", f"{r['ten_sr']:.2f}", f"{r['ten_gain_pct']:+.1f}%"],
-        ["Similarity vs Bicubic", "Reference", f"PSNR={r['psnr_vs_bicubic']:.2f} dB | SSIM={r['ssim_vs_bicubic']:.4f}", f"DDR Zeroized: {aes.get('ddr_zeroized', False)}"],
-    ]
-    print()
-    print(_ascii_table(title1, ["Metric", "Bicubic 2x", "Real-ESRGAN FPGA", "Delta / Note"], rows1))
+    s1 = aes.get("stage1_in", {})
+    s3 = aes.get("stage3_out", {})
+    s4 = aes.get("stage4_sw_dec", {})
+    ssim_txt = f"SSIM {r['ssim_vs_bicubic']:.4f}"
+
+    lines.extend([
+        "",
+        bar,
+        f" KET QUA XU LY: {_trunc(r['name'], 38)} [{r['backend']}]",
+        bar,
+        "[1] HIEU NANG PHAN CUNG (BENCHMARK)",
+        f"  Kich thuoc    : {r['in_w']}x{r['in_h']} -> {r['out_w']}x{r['out_h']} (Tiles={r['tiles']}, Layer={r['layer_index']}/352)",
+        f"  Thoi gian FPGA: {r['hw_ms']:8.2f} ms  ({r['fps']:.2f} FPS | {r['kpix_per_s']:.1f} kPix/s)",
+    ])
+    if aes.get("enabled"):
+        sw_tot_aes = s1.get("sw_enc_ms", 0.0) + (s4.get("dec_ms", 0.0) if s4 else 0.0)
+        lines.append(
+            f"  AES Hardware  : {aes.get('aes_ms', 0.0):8.2f} ms  "
+            f"(In Dec={s1.get('dec_ms', 0.0):.1f}ms | Out Enc={s3.get('enc_ms', 0.0):.1f}ms)"
+        )
+        lines.append(
+            f"  AES Software  : {sw_tot_aes:8.2f} ms  "
+            f"(Stage1 Enc={s1.get('sw_enc_ms', 0.0):.1f}ms | Stage4 Dec={s4.get('dec_ms', 0.0):.1f}ms)"
+        )
+    lines.extend([
+        f"  Tong pipeline : {r['total_ms']:8.2f} ms  | DDR Zeroize: {'YES' if aes.get('ddr_zeroized') else 'NO'}",
+        "",
+        "[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)",
+        "+----------------------+-------------+---------------+---------------------+",
+        "| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |",
+        "+----------------------+-------------+---------------+---------------------+",
+        f"| Do net Laplacian     | {r['lap_bicubic']:11.2f} | {r['lap_sr']:13.2f} | {r['lap_gain_pct']:+18.1f}% |",
+        f"| Sac canh Tenengrad   | {r['ten_bicubic']:11.2f} | {r['ten_sr']:13.2f} | {r['ten_gain_pct']:+18.1f}% |",
+        f"| PSNR / SSIM          |   (moc 2x)  | {r['psnr_vs_bicubic']:10.2f} dB | {ssim_txt:>19s} |",
+        "+----------------------+-------------+---------------+---------------------+",
+        "",
+    ])
 
     if aes.get("enabled"):
-        s1 = aes.get("stage1_in", {})
-        s3 = aes.get("stage3_out", {})
-        rows_sec = [
-            ["Stage 1 (In Decrypt)", f"Source={aes.get('input_source', '-')} | ID={s1.get('aes_ip_id', '0xAE52')} | Dec={s1.get('dec_ms', 0):.2f} ms"],
-            ["Stage 1 Auth & Entropy", f"TAG_MATCH={s1.get('tag_match_blocks', 0)}/{s1.get('total_blocks', 0)} | CT H={s1.get('ct_entropy', 0):.4f} -> PT H={s1.get('pt_entropy', 0):.4f} b/B"],
-            ["Stage 1 CT->PT [0..15]", f"{s1.get('ct_hex', '')}  ->  {s1.get('pt_hex', '')}"],
-            ["Stage 2 DDR Zeroize", f"Wiped DDR_LOW Input+Output plaintext slots = {aes.get('ddr_zeroized', False)}"],
-            ["Stage 3 (Out Encrypt)", f"{s3.get('total_bytes', 0):,} B ({s3.get('total_blocks', 0)} blks) | {s3.get('hw_cycles', 0)} cyc/blk | Enc={s3.get('enc_ms', 0):.2f} ms"],
-            ["Stage 3 PT->CT [0..15]", f"{s3.get('pt_hex', '')}  ->  {s3.get('ct_hex', '')}  (noise)"],
-            ["Stage 3 Entropy", f"Plaintext SR={s3.get('pt_entropy', 0):.4f} b/B  ->  Encrypted={s3.get('ct_entropy', 0):.4f} / 8.0000 b/B"],
-            ["1-Bit Tamper SelfTest", f"Auto-Attack={'REJECTED (PASS)' if s3.get('tamper_proof_passed') else 'FAIL'} | GMAC Tag={s3.get('gmac_tag', '-')}"],
-        ]
-        print(_ascii_table("END-TO-END AES-256-GCM HARDWARE SECURITY PROOF (0xA001_0000)", ["Pipeline Stage", "Hardware Evidence"], rows_sec))
+        lines.extend([
+            "[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)",
+            f"  Stage 1 (SW Enc -> HW Dec): {aes.get('input_source', '-')}",
+            f"    SW Enc={s1.get('sw_enc_ms', 0.0):.1f}ms -> HW Dec={s1.get('dec_ms', 0.0):.1f}ms | "
+            f"TAG={s1.get('tag_match_blocks', 0)}/{s1.get('total_blocks', 0)} | Diff={s1.get('in_diff_bytes', 0)}B",
+            f"    Entropy   : CT {s1.get('ct_entropy', 0.0):.4f} -> PT {s1.get('pt_entropy', 0.0):.4f} b/B",
+            f"    Hex[0..7] : CT {s1.get('ct_hex', '')[:16]} -> PT {s1.get('pt_hex', '')[:16]}",
+            "  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES",
+            f"  Stage 3 (HW Enc -> .kvec) : {s3.get('total_bytes', 0):,} B "
+            f"({s3.get('total_blocks', 0)} blks x 64B, {s3.get('hw_cycles', 0)} cyc/blk)",
+            f"    Entropy   : PT {s3.get('pt_entropy', 0.0):.4f} -> "
+            f"CT {s3.get('ct_entropy', 0.0):.4f} / 8.0000 b/B (nhieu)",
+            f"    Hex[0..7] : PT {s3.get('pt_hex', '')[:16]} -> CT {s3.get('ct_hex', '')[:16]}",
+            f"    Tamper 1b : {'REJECTED (PASS)' if s3.get('tamper_proof_passed') else 'FAIL'} | "
+            f"Tag: {s3.get('gmac_tag', '-')}",
+        ])
+        if s4:
+            st4 = "PASS" if s4.get("passed") else "FAIL"
+            lines.append(
+                f"  Stage 4 (SW Dec -> PNG)   : {st4} | TAG={s4.get('tag_match_blocks', 0)}/{s4.get('total_blocks', 0)} | "
+                f"Diff={s4.get('diff_bytes', 0)}/{s4.get('exact_bytes', 0)}B | {s4.get('dec_ms', 0.0):.1f}ms"
+            )
     else:
-        print("  AES-256-GCM: DISABLED (--no-aes)")
+        lines.append("[3] BAO MAT AES-256-GCM: DA TAT (--no-aes)")
 
-    if r.get("out_kvec_path"):
-        print(f"  [Saved] Encrypted .kvec : {r['out_kvec_path']}")
-        print(f"          (Decrypt on PC : python pc_aes_tool.py decrypt {os.path.basename(r['out_kvec_path'])})")
-    if r.get("aes_enc_path"):
-        print(f"  [Saved] AES noise PNG   : {r['aes_enc_path']}")
-    if r.get("compare_path"):
-        print(f"  [Saved] 3-panel compare : {r['compare_path']}")
+    saved_items = []
+    if r.get("decrypted_path"):
+        saved_items.append(("Anh xem ngay (Stage 4)", r["decrypted_path"]))
     if r.get("sr_path"):
-        print(f"  [Saved] SR 2x output    : {r['sr_path']}")
+        saved_items.append(("Anh SR 2x (--no-aes)", r["sr_path"]))
+    if r.get("compare_path"):
+        saved_items.append(("Anh ghep 3 khung", r["compare_path"]))
+    if r.get("aes_enc_path"):
+        saved_items.append(("Anh nhieu ma hoa AES", r["aes_enc_path"]))
+    if r.get("out_kvec_path"):
+        saved_items.append(("File .kvec ma hoa", r["out_kvec_path"]))
+    if report_txt_path:
+        saved_items.append(("Ghi chu bao cao (.txt)", report_txt_path))
+
+    if saved_items:
+        out_folder = os.path.dirname(saved_items[0][1])
+        lines.append("")
+        lines.append(f"[4] FILE DA LUU TAI: {out_folder}")
+        for lbl, fp in saved_items:
+            lines.append(f"  * {lbl:<24s}: {os.path.basename(fp)}")
+    lines.append(bar)
+    return "\n".join(lines)
+
+
+def _print_result_summary(r: Dict[str, Any], report_txt_path: str = "") -> str:
+    txt = _format_result_summary(r, report_txt_path=report_txt_path)
+    print(txt)
+    return txt
+
+
+def _print_decrypt_report(res: Dict[str, Any]) -> None:
+    bar = "=" * 72
+    print()
+    print(bar)
+    print(f" GIAI MA TRUC TIEP TREN BOARD: {os.path.basename(res['source_path'])}")
+    print(bar)
+    if not res["auth_ok"]:
+        print(f"  Trang thai    : REJECTED! SAI KHOA HOAC DU LIEU BI SUA DOI")
+        print(f"  TAG_MATCH     : {res['tag_match_blocks']}/{res['total_blocks']} blocks ({res['dec_ms']:.2f} ms)")
+        print(f"  Bao mat       : KHONG xuat file anh PNG")
+    else:
+        print(f"  Trang thai    : HOP LE (OK) | TAG_MATCH={res['tag_match_blocks']}/{res['total_blocks']}")
+        print(f"  Kich thuoc    : {res['width']}x{res['height']} ({res['total_bytes']:,} B) | {res['dec_ms']:.2f} ms")
+        print(f"  Hex[0..7]     : CT {res['ct_hex'][:16]} -> PT {res['pt_hex'][:16]}")
+        print(f"  Block #0 Tag  : {res['gmac_tag']}")
+        print(f"  File PNG xuat : {res['out_png']}")
+    print(bar)
+
+
+def _format_benchmark_report(rows: List[Dict[str, Any]], wall_s: float) -> str:
+    if not rows:
+        return "Khong co anh nao duoc benchmark."
+    lines: List[str] = [
+        "",
+        "+----+--------------------+---------+----------+---------+---------+------+",
+        "| #  | Ten anh            | In Size |  FPGA ms |  AES ms |  Lap +% | AES  |",
+        "+----+--------------------+---------+----------+---------+---------+------+",
+    ]
+    for idx, r in enumerate(rows, 1):
+        nm = _trunc(os.path.splitext(r["name"])[0], 18)
+        sz = f"{r['in_w']}x{r['in_h']}"
+        aes = r.get("aes", {})
+        aes_ms = aes.get("aes_ms", 0.0)
+        aes_st = "OK" if (not aes.get("enabled") or aes.get("aes_ok")) else "FAIL"
+        lines.append(
+            f"| {idx:2d} | {nm:<18s} | {sz:>7s} | {r['hw_ms']:8.1f} | {aes_ms:7.1f} | "
+            f"{r['lap_gain_pct']:+6.1f}% | {aes_st:<4s} |"
+        )
+    lines.append("+----+--------------------+---------+----------+---------+---------+------+")
+
+    n = len(rows)
+    hw_vals = [float(r["hw_ms"]) for r in rows]
+    fps_vals = [float(r["fps"]) for r in rows]
+    kpix_vals = [float(r["kpix_per_s"]) for r in rows]
+    lap_vals = [float(r["lap_gain_pct"]) for r in rows]
+    ten_vals = [float(r["ten_gain_pct"]) for r in rows]
+    aes_vals = [float(r.get("aes", {}).get("aes_ms", 0.0)) for r in rows]
+    aes_pass = sum(1 for r in rows if r.get("aes", {}).get("aes_ok"))
+    s4_list = [r.get("aes", {}).get("stage4_sw_dec") for r in rows if r.get("aes", {}).get("stage4_sw_dec")]
+    s4_pass = sum(1 for s4 in s4_list if s4 and s4.get("passed"))
+
+    box_lines = [
+        "TONG KET BENCHMARK (2x Real-ESRGAN FPGA + End-to-End AES-256-GCM)",
+        "-" * 72,
+        f"So anh chay : {n:2d} anh  | AES HW Pass: {aes_pass:2d}/{n:<2d} | Stage4 Decrypt Pass: {s4_pass:2d}/{len(s4_list):<2d}",
+        f"FPGA Latency: TB {sum(hw_vals)/n:7.1f}ms | Min {min(hw_vals):7.1f}ms | Max {max(hw_vals):7.1f}ms",
+        f"Toc do TB   : {sum(fps_vals)/n:6.2f} FPS | {sum(kpix_vals)/n:7.1f} kPix/s | AES HW TB: {sum(aes_vals)/n:6.1f}ms",
+        f"Do net TB   : Laplacian {sum(lap_vals)/n:+6.1f}% | Tenengrad {sum(ten_vals)/n:+6.1f}% | {wall_s:5.1f}s",
+    ]
+    lines.append("+" + "-" * 74 + "+")
+    for idx_b, bl in enumerate(box_lines):
+        if idx_b == 1:
+            lines.append("+" + "-" * 74 + "+")
+        else:
+            lines.append(f"| {bl:<72s} |")
+    lines.append("+" + "-" * 74 + "+")
+    return "\n".join(lines)
+
+
+def _print_benchmark_report(rows: List[Dict[str, Any]], wall_s: float) -> str:
+    txt = _format_benchmark_report(rows, wall_s)
+    print(txt)
+    return txt
+
+
+def _format_video_report(
+    clip: Dict[str, Any],
+    frame_rows: List[Tuple[str, float, float, float, str]],
+    avg_hw: float,
+    avg_fps: float,
+    avg_lap: float,
+) -> str:
+    lines = [
+        f"VIDEO SUMMARY: {clip['title']} ({len(frame_rows)} frames)",
+        "+--------------------+----------+--------+---------+--------------+",
+        "| Frame              |  FPGA ms |    FPS | Lap Gain| AES-GCM      |",
+        "+--------------------+----------+--------+---------+--------------+",
+    ]
+    for fn, hm, fp, lg, ast in frame_rows:
+        lines.append(f"| {_trunc(fn, 18):<18s} | {hm:8.1f} | {fp:6.2f} | {lg:+6.1f}% | {ast:<12s} |")
+    lines.append("+--------------------+----------+--------+---------+--------------+")
+    lines.append(f"  TONG KET VIDEO: TB FPGA={avg_hw:.2f} ms | TB={avg_fps:.2f} FPS | TB Lap={avg_lap:+.1f}%")
+    return "\n".join(lines)
 
 
 def run_video_cli(engine: DemoEngine, clip: Dict[str, Any], use_aes: bool) -> None:
     print(f"\n=== Running Video Clip: {clip['title']} ({clip['frame_count']} frames) ===")
     t_all = 0.0
     lap_gains = []
-    frame_rows: List[List[str]] = []
+    frame_rows: List[Tuple[str, float, float, float, str]] = []
     for i, fname in enumerate(clip["frames"]):
         fpath = os.path.join(clip["dir"], fname)
         save_flag = (i == 0 or i == clip["frame_count"] - 1)
@@ -1523,22 +1858,23 @@ def run_video_cli(engine: DemoEngine, clip: Dict[str, Any], use_aes: bool) -> No
         lap_gains.append(r["lap_gain_pct"])
         aes = r["aes"]
         aes_st = (
-            f"OK (H={aes.get('ct_entropy', 0):.2f})"
+            f"OK(H={aes.get('ct_entropy', 0):.2f})"
             if aes.get("aes_ok")
             else ("TAMPER" if aes.get("tamper_detected") else "OFF")
         )
-        line = (
+        print(
             f"  Frame {i+1:02d}/{clip['frame_count']:02d} [{fname}]: "
-            f"HW={r['hw_ms']:.2f} ms ({r['fps']:.2f} FPS) | Lap {r['lap_gain_pct']:+.1f}% | AES={aes_st}"
+            f"FPGA={r['hw_ms']:.1f}ms ({r['fps']:.2f} FPS) | Lap={r['lap_gain_pct']:+.1f}% | AES={aes_st}"
         )
-        print(line)
-        frame_rows.append([fname, f"{r['hw_ms']:.1f} ms", f"{r['fps']:.2f}", f"{r['lap_gain_pct']:+.1f}%", aes_st])
+        frame_rows.append((fname, r["hw_ms"], r["fps"], r["lap_gain_pct"], aes_st))
     avg_hw = t_all / max(1, len(clip["frames"]))
     avg_fps = 1000.0 / avg_hw if avg_hw > 0 else 0.0
     avg_lap = sum(lap_gains) / max(1, len(lap_gains))
+    vtxt = _format_video_report(clip, frame_rows, avg_hw, avg_fps, avg_lap)
     print()
-    print(_ascii_table(f"VIDEO SUMMARY: {clip['name']} ({len(clip['frames'])} frames)", ["Frame", "HW ms", "FPS", "Lap Gain", "AES-GCM"], frame_rows))
-    print(f"  Avg HW={avg_hw:.2f} ms | Avg={avg_fps:.2f} FPS | Avg Lap Gain={avg_lap:+.1f}%\n")
+    print(vtxt)
+    rpt = engine.append_report_txt(f"VIDEO: {clip['name']}", vtxt)
+    print(f"  [Bao cao] Da ghi so lieu vao: {rpt}\n")
 
 
 def interactive_menu(engine: DemoEngine, port: int, use_aes: bool) -> None:
@@ -1546,22 +1882,26 @@ def interactive_menu(engine: DemoEngine, port: int, use_aes: bool) -> None:
         imgs = scan_images(engine.demo_dir)
         vids = scan_videos(engine.demo_dir)
         scenes = scan_scenes(engine.demo_dir)
-        print("\n============================================================")
+        kvecs = scan_kvec_files(engine.demo_dir)
+        print("\n" + "=" * 72)
         print(f" KV260 Real-ESRGAN x2plus + AES-256-GCM  [{engine.acc.backend_name}]")
-        print("============================================================")
+        print("=" * 72)
         print(" [1] Board Health + Bit-Exact Self-Test (vector_01 + AES TC16)")
-        print(f" [2] Choose & Run Single Image   ({len(imgs)} images in demo/images/)")
-        print(f" [3] Benchmark ALL Images        (prints PuTTY summary table)")
+        print(f" [2] Choose & Run Single Image   ({len(imgs)} images -> auto Stage4 PNG)")
+        print(f" [3] Benchmark Images            (prints compact PuTTY table)")
         print(f" [4] Choose & Run Video Sequence ({len(vids)} clips in demo/videos/)")
         print(f" [5] Start Visual Web Dashboard  ({len(scenes)} ROI scenes, Port {port}) [LAN]")
+        print(f" [6] Decrypt .kvec -> PNG on Board ({len(kvecs)} .kvec files available)")
         print(" [0] Exit")
-        choice = input("Select option [0-5]: ").strip()
+        choice = input("Select option [0-6]: ").strip()
 
         if choice == "0":
             break
         elif choice == "1":
             rep = engine.run_selftest()
             print(json.dumps(rep, indent=2))
+            rpt = engine.append_report_txt("SELFTEST", _format_selftest_report(rep))
+            print(f"  [Bao cao] Da ghi so lieu vao: {rpt}")
         elif choice == "2":
             if not imgs:
                 print("No images in demo/images/.")
@@ -1580,27 +1920,20 @@ def interactive_menu(engine: DemoEngine, port: int, use_aes: bool) -> None:
                 "image",
                 use_aes=use_aes,
                 tamper=tamper,
-                progress_cb=_make_cli_progress(item["name"]),
+                progress_cb=_make_cli_progress(item["name"][:22]),
             )
             _clear_cli_progress()
-            _print_result_summary(r)
+            txt = _print_result_summary(r, report_txt_path=engine.report_txt_path)
+            rpt = engine.append_report_txt(f"IMAGE: {item['name']}", txt)
+            print(f"  [Bao cao] Da ghi so lieu vao: {rpt}")
         elif choice == "3":
-            rows = engine.run_all_images(use_aes=use_aes, show_progress=True)
-            trows = []
-            for r in rows:
-                aes = r["aes"]
-                aes_str = f"OK ({aes.get('ct_entropy', 0):.2f})" if aes.get("aes_ok") else "FAIL"
-                trows.append([
-                    r["name"],
-                    f"{r['in_w']}x{r['in_h']}->{r['out_w']}x{r['out_h']}",
-                    f"{r['hw_ms']:.1f}",
-                    f"{r['fps']:.2f}",
-                    f"{r['lap_gain_pct']:+.1f}%",
-                    f"{r['ten_gain_pct']:+.1f}%",
-                    aes_str,
-                ])
-            print()
-            print(_ascii_table(f"BENCHMARK ALL IMAGES ({len(rows)} files)", ["Image", "Size", "HW ms", "FPS", "Lap %", "Ten %", "AES (H)"], trows))
+            lim_str = input(f"How many images to run [1-{len(imgs)}, Enter = all]: ").strip()
+            lim = int(lim_str) if lim_str.isdigit() and int(lim_str) > 0 else 0
+            t0 = time.perf_counter()
+            rows = engine.run_all_images(use_aes=use_aes, show_progress=True, limit=lim)
+            btxt = _print_benchmark_report(rows, time.perf_counter() - t0)
+            rpt = engine.append_report_txt(f"BENCHMARK ({len(rows)} images)", btxt)
+            print(f"  [Bao cao] Da ghi so lieu vao: {rpt}")
             if engine.enable_csv:
                 print(f"Saved CSV log -> {engine.csv_path}")
         elif choice == "4":
@@ -1616,8 +1949,46 @@ def interactive_menu(engine: DemoEngine, port: int, use_aes: bool) -> None:
             run_video_cli(engine, vids[int(sel) - 1], use_aes=use_aes)
         elif choice == "5":
             start_web_server(engine, "0.0.0.0", port)
+        elif choice == "6":
+            kvecs = scan_kvec_files(engine.demo_dir)
+            if not kvecs:
+                print("Chua co file .kvec nao trong demo/output/ hoac demo/encrypted_inputs/.")
+                continue
+            for idx, kv in enumerate(kvecs, 1):
+                print(f"   {idx:2d}. {kv['name']} ({kv['bytes']//1024} KB)")
+            sel = input(f"Pick .kvec [1-{len(kvecs)}]: ").strip()
+            if not sel.isdigit() or not (1 <= int(sel) <= len(kvecs)):
+                print("Invalid choice.")
+                continue
+            wk = input("Test wrong key (sai khoa 1-bit)? [y/N]: ").strip().lower() == "y"
+            dec_res = engine.decrypt_kvec_file_on_board(kvecs[int(sel) - 1]["path"], wrong_key=wk)
+            _print_decrypt_report(dec_res)
         else:
             print("Unknown selection.")
+
+
+def _resolve_source(items: List[Dict[str, Any]], query: str) -> Optional[Dict[str, Any]]:
+    """Resolve user-friendly index ('1'), stem ('01_plate'), prefix, substring, or full name."""
+    if not items:
+        return None
+    q = query.strip()
+    if not q:
+        return items[0]
+    if q.isdigit():
+        idx = int(q)
+        if 1 <= idx <= len(items):
+            return items[idx - 1]
+    ql = q.lower()
+    for it in items:
+        if it["name"].lower() == ql or os.path.splitext(it["name"])[0].lower() == ql:
+            return it
+    for it in items:
+        if it["name"].lower().startswith(ql):
+            return it
+    for it in items:
+        if ql in it["name"].lower():
+            return it
+    return None
 
 
 def main() -> None:
@@ -1625,16 +1996,18 @@ def main() -> None:
     parser.add_argument("--sim", action="store_true", help="Run dry-run simulator (Windows / offline)")
     parser.add_argument(
         "--mode",
-        choices=("menu", "selftest", "bench", "image", "video", "web"),
+        choices=("menu", "selftest", "bench", "image", "video", "web", "decrypt"),
         default="menu",
         help="Execution mode",
     )
-    parser.add_argument("--source", default="", help="Image filename or video clip folder name")
+    parser.add_argument("--source", default="", help="Index ('1'), short stem ('01_plate'), filename, or .kvec path")
     parser.add_argument("--port", type=int, default=8080, help="HTTP port for web mode")
     parser.add_argument("--host", default="0.0.0.0", help="Bind host for web mode")
     parser.add_argument("--no-aes", action="store_true", help="Skip AES-256-GCM verification")
     parser.add_argument("--csv", action="store_true", help="Also append benchmark.csv log")
-    parser.add_argument("--strict-enc", action="store_true", help="Save only encrypted .kvec + noise PNG (skip compare PNG)")
+    parser.add_argument("--strict-enc", action="store_true", help="Save only encrypted .kvec + noise PNG (skip decrypted/compare PNG)")
+    parser.add_argument("--wrong-key", action="store_true", help="Test 1-bit wrong key rejection in decrypt mode")
+    parser.add_argument("--limit", type=int, default=0, help="Limit image count in bench mode (0 = all)")
     args = parser.parse_args()
 
     use_aes = not args.no_aes
@@ -1643,47 +2016,52 @@ def main() -> None:
         if args.mode == "selftest":
             rep = engine.run_selftest()
             print(json.dumps(rep, indent=2))
+            rpt = engine.append_report_txt("SELFTEST", _format_selftest_report(rep))
+            sys.stderr.write(f"[Bao cao] Da ghi so lieu vao: {rpt}\n")
             if not rep["overall_pass"]:
                 sys.exit(1)
         elif args.mode == "bench":
-            rows = engine.run_all_images(use_aes=use_aes, show_progress=True)
-            trows = []
-            for r in rows:
-                aes = r["aes"]
-                aes_str = f"OK ({aes.get('ct_entropy', 0):.2f})" if aes.get("aes_ok") else "FAIL"
-                trows.append([
-                    r["name"],
-                    f"{r['in_w']}x{r['in_h']}->{r['out_w']}x{r['out_h']}",
-                    f"{r['hw_ms']:.1f}",
-                    f"{r['fps']:.2f}",
-                    f"{r['lap_gain_pct']:+.1f}%",
-                    f"{r['ten_gain_pct']:+.1f}%",
-                    aes_str,
-                ])
-            print()
-            print(_ascii_table(f"BENCHMARK ALL IMAGES ({len(rows)} files)", ["Image", "Size", "HW ms", "FPS", "Lap %", "Ten %", "AES (H)"], trows))
+            t0 = time.perf_counter()
+            rows = engine.run_all_images(use_aes=use_aes, show_progress=True, limit=args.limit)
+            btxt = _print_benchmark_report(rows, time.perf_counter() - t0)
+            rpt = engine.append_report_txt(f"BENCHMARK ({len(rows)} images)", btxt)
+            print(f"[Bao cao] Da ghi so lieu vao: {rpt}")
             if engine.enable_csv:
                 print(f"\nCompleted {len(rows)} images -> {engine.csv_path}")
         elif args.mode == "image":
-            imgs = {i["name"]: i for i in scan_images(DEMO_DIR)}
-            target_name = args.source or next(iter(imgs), "")
-            if target_name not in imgs:
-                raise SystemExit(f"Image '{target_name}' not found in demo/images/")
+            item = _resolve_source(scan_images(DEMO_DIR), args.source)
+            if item is None:
+                raise SystemExit(f"Image '{args.source}' not found in demo/images/")
+            target_name = item["name"]
             r = engine.run_frame_or_image(
-                imgs[target_name]["path"],
+                item["path"],
                 target_name,
                 "image",
                 use_aes=use_aes,
-                progress_cb=_make_cli_progress(target_name),
+                progress_cb=_make_cli_progress(target_name[:22]),
             )
             _clear_cli_progress()
-            _print_result_summary(r)
+            txt = _print_result_summary(r, report_txt_path=engine.report_txt_path)
+            rpt = engine.append_report_txt(f"IMAGE: {target_name}", txt)
+            print(f"  [Bao cao] Da ghi so lieu vao: {rpt}")
         elif args.mode == "video":
-            vids = {v["name"]: v for v in scan_videos(DEMO_DIR)}
-            target_clip = args.source or next(iter(vids), "")
-            if target_clip not in vids:
-                raise SystemExit(f"Clip '{target_clip}' not found in demo/videos/")
-            run_video_cli(engine, vids[target_clip], use_aes=use_aes)
+            clip = _resolve_source(scan_videos(DEMO_DIR), args.source)
+            if clip is None:
+                raise SystemExit(f"Clip '{args.source}' not found in demo/videos/")
+            run_video_cli(engine, clip, use_aes=use_aes)
+        elif args.mode == "decrypt":
+            if args.source and os.path.isfile(args.source):
+                target_kv = args.source
+            else:
+                kvecs = scan_kvec_files(DEMO_DIR)
+                kv_item = _resolve_source(kvecs, args.source)
+                target_kv = kv_item["path"] if kv_item else args.source
+            if not target_kv:
+                raise SystemExit("No .kvec file specified or found in demo/output/ or demo/encrypted_inputs/")
+            dec_res = engine.decrypt_kvec_file_on_board(target_kv, wrong_key=args.wrong_key)
+            _print_decrypt_report(dec_res)
+            if not dec_res["auth_ok"]:
+                sys.exit(1)
         elif args.mode == "web":
             start_web_server(engine, args.host, args.port)
         else:
