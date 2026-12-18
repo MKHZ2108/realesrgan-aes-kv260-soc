@@ -1,0 +1,431 @@
+
+########################################################################
+# [2025-05-29 18:50:07] SELFTEST
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.53 ms)
+########################################################################
+========================================================================
+ KIEM TRA MẠCH & BIT-EXACT SELF-TEST [KV260-FPGA]
+========================================================================
+  Trang thai FPGA : operating | Clock pl0=90.91 MHz, pl1=166.67 MHz
+  Model nap DDR   : 16,821,328 B trong 45.53 ms
+  Real-ESRGAN     : 112x76 -> 224x152 | HW=5150.69 ms | Layer=351/351
+  Bit-Exact Gold  : 102,144/102,144 B | Diff=0 | MaxErr=0 (PASS)
+  AES-256-GCM TC16: Enc=True | Dec=True | TamperReject=True
+  TC16 Tag Hex    : 2df7cd675b4f09163b41ebf980a7f638
+  KET LUAN CHUNG  : PASS (DAT 100%)
+========================================================================
+
+########################################################################
+# [2025-05-29 18:56:31] IMAGE: 06_face.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.53 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: 06_face.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 320x240 -> 640x480 (Tiles=2, Layer=351/352)
+  Thoi gian FPGA: 303970.78 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  2432.13 ms  (In Dec=494.1ms | Out Enc=1938.0ms)
+  AES Software  : 30781.55 ms  (Stage1 Enc=6206.3ms | Stage4 Dec=24575.2ms)
+  Tong pipeline : 331120.84 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |        6.49 |        300.01 |            +4520.9% |
+| Sac canh Tenengrad   |      990.57 |       5248.54 |             +429.9% |
+| PSNR / SSIM          |   (moc 2x)  |      26.79 dB |         SSIM 0.8350 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted 06_face.png on board
+    SW Enc=6206.3ms -> HW Dec=494.1ms | TAG=3600/3600 | Diff=0B
+    Entropy   : CT 7.9993 -> PT 7.5253 b/B
+    Hex[0..7] : CT 420584fcf6020594 -> PT 8785928684918482
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 921,600 B (14400 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 6.2737 -> CT 7.9998 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT 8a8d9c868f99838a -> CT 61e3cd6cdfd1aeb9
+    Tamper 1b : REJECTED (PASS) | Tag: fc03b4703c661d72c03fba2d95427032
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=14400/14400 | Diff=0/921600B | 24575.2ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : 06_face_sr2x_decrypted.png
+  * Anh ghep 3 khung        : 06_face_compare.png
+  * Anh nhieu ma hoa AES    : 06_face_aes_encrypted.png
+  * File .kvec ma hoa       : 06_face_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 19:04:21] IMAGE: 06_face.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.53 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: 06_face.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 320x240 -> 640x480 (Tiles=2, Layer=351/352)
+  Thoi gian FPGA: 303968.81 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  2432.12 ms  (In Dec=493.9ms | Out Enc=1938.3ms)
+  AES Software  : 30757.21 ms  (Stage1 Enc=6213.0ms | Stage4 Dec=24544.2ms)
+  Tong pipeline : 331079.60 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |        6.49 |        300.01 |            +4520.9% |
+| Sac canh Tenengrad   |      990.57 |       5248.54 |             +429.9% |
+| PSNR / SSIM          |   (moc 2x)  |      26.79 dB |         SSIM 0.8350 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted 06_face.png on board
+    SW Enc=6213.0ms -> HW Dec=493.9ms | TAG=3600/3600 | Diff=0B
+    Entropy   : CT 7.9992 -> PT 7.5253 b/B
+    Hex[0..7] : CT 8d4d61243af75edd -> PT 8785928684918482
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 921,600 B (14400 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 6.2737 -> CT 7.9998 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT 8a8d9c868f99838a -> CT 3c88ca0ed4553170
+    Tamper 1b : REJECTED (PASS) | Tag: 2d5073c86188a472c6303ed1658d1a2d
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=14400/14400 | Diff=0/921600B | 24544.2ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : 06_face_sr2x_decrypted.png
+  * Anh ghep 3 khung        : 06_face_compare.png
+  * Anh nhieu ma hoa AES    : 06_face_aes_encrypted.png
+  * File .kvec ma hoa       : 06_face_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 19:06:48] BENCHMARK (1 images)
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.53 ms)
+########################################################################
+
++----+--------------------+---------+----------+---------+---------+------+
+| #  | Ten anh            | In Size |  FPGA ms |  AES ms |  Lap +% | AES  |
++----+--------------------+---------+----------+---------+---------+------+
+|  1 | 01_plate           |  112x76 |   5150.2 |   269.2 | +212.2% | OK   |
++----+--------------------+---------+----------+---------+---------+------+
++--------------------------------------------------------------------------+
+| TONG KET BENCHMARK (2x Real-ESRGAN FPGA + End-to-End AES-256-GCM)        |
++--------------------------------------------------------------------------+
+| So anh chay :  1 anh  | AES HW Pass:  1/1  | Stage4 Decrypt Pass:  1/1   |
+| FPGA Latency: TB  5150.2ms | Min  5150.2ms | Max  5150.2ms               |
+| Toc do TB   :   0.19 FPS |     1.7 kPix/s | AES HW TB:  269.2ms          |
+| Do net TB   : Laplacian +212.2% | Tenengrad  +40.8% |  11.9s             |
++--------------------------------------------------------------------------+
+
+########################################################################
+# [2025-05-29 19:00:36] IMAGE: 07_wide.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (46.90 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: 07_wide.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 512x256 -> 1024x512 (Tiles=3, Layer=351/352)
+  Thoi gian FPGA: 493662.25 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  4154.04 ms  (In Dec=845.2ms | Out Enc=3308.8ms)
+  AES Software  : 51989.50 ms  (Stage1 Enc=10374.6ms | Stage4 Dec=41614.9ms)
+  Tong pipeline : 540320.54 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |       66.46 |       1418.99 |            +2035.0% |
+| Sac canh Tenengrad   |     3946.14 |      18062.89 |             +357.7% |
+| PSNR / SSIM          |   (moc 2x)  |      22.61 dB |         SSIM 0.7655 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted 07_wide.png on board
+    SW Enc=10374.6ms -> HW Dec=845.2ms | TAG=6144/6144 | Diff=0B
+    Entropy   : CT 7.9995 -> PT 5.9305 b/B
+    Hex[0..7] : CT a9914e8580efb31f -> PT e5e9eae6eaebe8ec
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 1,572,864 B (24576 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 4.7713 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT edf2f5e3edf2ebf0 -> CT 3f47fa6fccdf0cae
+    Tamper 1b : REJECTED (PASS) | Tag: 426755bac3260bebef76cf6364ee6f44
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=24576/24576 | Diff=0/1572864B | 41614.9ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : 07_wide_sr2x_decrypted.png
+  * Anh ghep 3 khung        : 07_wide_compare.png
+  * Anh nhieu ma hoa AES    : 07_wide_aes_encrypted.png
+  * File .kvec ma hoa       : 07_wide_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 19:14:37] IMAGE: 14_car2.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (46.90 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: 14_car2.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 480x360 -> 960x720 (Tiles=4, Layer=351/352)
+  Thoi gian FPGA: 658216.68 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  5472.50 ms  (In Dec=1116.0ms | Out Enc=4356.5ms)
+  AES Software  : 68735.80 ms  (Stage1 Enc=13815.8ms | Stage4 Dec=54920.0ms)
+  Tong pipeline : 719140.09 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |        8.30 |        309.89 |            +3635.3% |
+| Sac canh Tenengrad   |     1469.51 |       6662.13 |             +353.4% |
+| PSNR / SSIM          |   (moc 2x)  |      25.70 dB |         SSIM 0.8088 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted 14_car2.png on board
+    SW Enc=13815.8ms -> HW Dec=1116.0ms | TAG=8100/8100 | Diff=0B
+    Entropy   : CT 7.9997 -> PT 7.7834 b/B
+    Hex[0..7] : CT d7daf02534225d6d -> PT fcf3ecfcf3ecfcf3
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 2,073,600 B (32400 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 6.5945 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT fcede8fffaf2ffff -> CT 95e68087d94a65b9
+    Tamper 1b : REJECTED (PASS) | Tag: 77cfe4199d65c6b3b3cea29baa5d5b79
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=32400/32400 | Diff=0/2073600B | 54920.0ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : 14_car2_sr2x_decrypted.png
+  * Anh ghep 3 khung        : 14_car2_compare.png
+  * Anh nhieu ma hoa AES    : 14_car2_aes_encrypted.png
+  * File .kvec ma hoa       : 14_car2_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 19:22:05] IMAGE: chan_dung.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.40 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: chan_dung.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 320x180 -> 640x360 (Tiles=2, Layer=351/352)
+  Thoi gian FPGA: 215697.23 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  1802.42 ms  (In Dec=366.8ms | Out Enc=1435.7ms)
+  AES Software  : 23033.61 ms  (Stage1 Enc=4623.0ms | Stage4 Dec=18410.6ms)
+  Tong pipeline : 235985.17 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |       57.11 |        285.06 |             +399.2% |
+| Sac canh Tenengrad   |     2273.29 |       3837.50 |              +68.8% |
+| PSNR / SSIM          |   (moc 2x)  |      29.45 dB |         SSIM 0.8285 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted chan_dung.png on board
+    SW Enc=4623.0ms -> HW Dec=366.8ms | TAG=2700/2700 | Diff=0B
+    Entropy   : CT 7.9990 -> PT 7.1795 b/B
+    Hex[0..7] : CT b964ac79e207dc75 -> PT dcd6cad9d3c7d9d3
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 691,200 B (10800 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 5.9586 -> CT 7.9997 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT dcd0c6dad2c6dfda -> CT 7fde9431dbe86dfe
+    Tamper 1b : REJECTED (PASS) | Tag: 33cee245d80570532973d86fd227c61c
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=10800/10800 | Diff=0/691200B | 18410.6ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : chan_dung_sr2x_decrypted.png
+  * Anh ghep 3 khung        : chan_dung_compare.png
+  * Anh nhieu ma hoa AES    : chan_dung_aes_encrypted.png
+  * File .kvec ma hoa       : chan_dung_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 19:49:28] IMAGE: chan_dung_net.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.87 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: chan_dung_net.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 640x360 -> 1280x720 (Tiles=6, Layer=351/352)
+  Thoi gian FPGA: 987329.78 ms  (0.00 FPS | 0.2 kPix/s)
+  AES Hardware  :  7235.86 ms  (In Dec=1471.2ms | Out Enc=5764.6ms)
+  AES Software  : 91689.57 ms  (Stage1 Enc=18239.2ms | Stage4 Dec=73450.4ms)
+  Tong pipeline : 1068605.90 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |       34.46 |        210.01 |             +509.5% |
+| Sac canh Tenengrad   |     1688.03 |       2468.96 |              +46.3% |
+| PSNR / SSIM          |   (moc 2x)  |      31.01 dB |         SSIM 0.8568 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted chan_dung_net.png on board
+    SW Enc=18239.2ms -> HW Dec=1471.2ms | TAG=10800/10800 | Diff=0B
+    Entropy   : CT 7.9998 -> PT 7.5982 b/B
+    Hex[0..7] : CT 44bb5f444ff0f1e5 -> PT f0ece0f1ede1f2ee
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 2,764,800 B (43200 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 6.3186 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT f0e6e1f5f2e6f5f0 -> CT a0aba853ad64a614
+    Tamper 1b : REJECTED (PASS) | Tag: b5f15ad31d19307a45c5cd623cda26ca
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=43200/43200 | Diff=0/2764800B | 73450.4ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : chan_dung_net_sr2x_decrypted.png
+  * Anh ghep 3 khung        : chan_dung_net_compare.png
+  * Anh nhieu ma hoa AES    : chan_dung_net_aes_encrypted.png
+  * File .kvec ma hoa       : chan_dung_net_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 20:41:50] IMAGE: anh_chim_mo_4tiles.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (46.05 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: anh_chim_mo_4tiles.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 496x492 -> 992x984 (Tiles=4, Layer=351/352)
+  Thoi gian FPGA: 658221.51 ms  (0.00 FPS | 0.4 kPix/s)
+  AES Hardware  :  7638.19 ms  (In Dec=1555.8ms | Out Enc=6082.4ms)
+  AES Software  : 97200.53 ms  (Stage1 Enc=19329.9ms | Stage4 Dec=77870.6ms)
+  Tong pipeline : 744533.98 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |       10.04 |        167.79 |            +1571.6% |
+| Sac canh Tenengrad   |     1257.16 |       2176.98 |              +73.2% |
+| PSNR / SSIM          |   (moc 2x)  |      30.41 dB |         SSIM 0.8783 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted anh_chim_mo_4tiles.png on board
+    SW Enc=19329.9ms -> HW Dec=1555.8ms | TAG=11439/11439 | Diff=0B
+    Entropy   : CT 7.9997 -> PT 6.5936 b/B
+    Hex[0..7] : CT 75abb377d5f703f4 -> PT ffffffffffffffff
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 2,928,384 B (45756 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 5.3043 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT ffffffffffffffff -> CT a6622b28b5032afc
+    Tamper 1b : REJECTED (PASS) | Tag: 5cf9551cf0a95779a51c22c1708f02fa
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=45756/45756 | Diff=0/2928384B | 77870.6ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : anh_chim_mo_4tiles_sr2x_decrypted.png
+  * Anh ghep 3 khung        : anh_chim_mo_4tiles_compare.png
+  * Anh nhieu ma hoa AES    : anh_chim_mo_4tiles_aes_encrypted.png
+  * File .kvec ma hoa       : anh_chim_mo_4tiles_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 20:57:37] IMAGE: anh_chim_net_4tiles.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (46.05 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: anh_chim_net_4tiles.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 472x496 -> 944x992 (Tiles=4, Layer=351/352)
+  Thoi gian FPGA: 658221.50 ms  (0.00 FPS | 0.4 kPix/s)
+  AES Hardware  :  7340.26 ms  (In Dec=1498.5ms | Out Enc=5841.7ms)
+  AES Software  : 92978.99 ms  (Stage1 Enc=18685.9ms | Stage4 Dec=74293.1ms)
+  Tong pipeline : 741137.98 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |       11.34 |        169.11 |            +1391.4% |
+| Sac canh Tenengrad   |     1083.16 |       1348.18 |              +24.5% |
+| PSNR / SSIM          |   (moc 2x)  |      31.75 dB |         SSIM 0.8834 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted anh_chim_net_4tiles.png on board
+    SW Enc=18685.9ms -> HW Dec=1498.5ms | TAG=10974/10974 | Diff=0B
+    Entropy   : CT 7.9997 -> PT 6.5708 b/B
+    Hex[0..7] : CT d3fa1ee9677c6d70 -> PT 9597989197979098
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 2,809,344 B (43896 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 5.2759 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT 8f92928a94998188 -> CT 902fa84fa12fa925
+    Tamper 1b : REJECTED (PASS) | Tag: d23144a10ab404a3504c62a4f9cf847d
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=43896/43896 | Diff=0/2809344B | 74293.1ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : anh_chim_net_4tiles_sr2x_decrypted.png
+  * Anh ghep 3 khung        : anh_chim_net_4tiles_compare.png
+  * Anh nhieu ma hoa AES    : anh_chim_net_4tiles_aes_encrypted.png
+  * File .kvec ma hoa       : anh_chim_net_4tiles_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
+
+########################################################################
+# [2025-05-29 21:17:19] IMAGE: tau_hoa_4tiles.png
+# Backend: KV260-FPGA | pl0=90.91 MHz | pl1=166.67 MHz | Model=16,821,328 B (45.45 ms)
+########################################################################
+
+========================================================================
+ KET QUA XU LY: tau_hoa_4tiles.png [KV260-FPGA]
+========================================================================
+[1] HIEU NANG PHAN CUNG (BENCHMARK)
+  Kich thuoc    : 496x386 -> 992x772 (Tiles=4, Layer=351/352)
+  Thoi gian FPGA: 658223.62 ms  (0.00 FPS | 0.3 kPix/s)
+  AES Hardware  :  6044.98 ms  (In Dec=1231.9ms | Out Enc=4813.1ms)
+  AES Software  : 75730.92 ms  (Stage1 Enc=15126.3ms | Stage4 Dec=60604.6ms)
+  Tong pipeline : 725974.70 ms  | DDR Zeroize: YES
+
+[2] CHAT LUONG ANH (BICUBIC 2x vs REAL-ESRGAN FPGA)
++----------------------+-------------+---------------+---------------------+
+| Chi so               |  Bicubic 2x |   ESRGAN FPGA | Cai thien / Ghi chu |
++----------------------+-------------+---------------+---------------------+
+| Do net Laplacian     |      660.17 |       1001.72 |              +51.7% |
+| Sac canh Tenengrad   |    20495.28 |      10152.29 |              -50.5% |
+| PSNR / SSIM          |   (moc 2x)  |      20.75 dB |         SSIM 0.4229 |
++----------------------+-------------+---------------+---------------------+
+
+[3] CHUNG MINH BAO MAT (SW <-> HW AES-256-GCM @ 0xA001_0000)
+  Stage 1 (SW Enc -> HW Dec): SW-encrypted tau_hoa_4tiles.png on board
+    SW Enc=15126.3ms -> HW Dec=1231.9ms | TAG=8975/8975 | Diff=0B
+    Entropy   : CT 7.9997 -> PT 7.4827 b/B
+    Hex[0..7] : CT 50c919138a2fa870 -> PT 9080878583827f8f
+  Stage 2 (HW AI + DDR Wipe): DDR_LOW Input+Output zeroized = YES
+  Stage 3 (HW Enc -> .kvec) : 2,297,472 B (35898 blks x 64B, 45 cyc/blk)
+    Entropy   : PT 5.8326 -> CT 7.9999 / 8.0000 b/B (nhieu)
+    Hex[0..7] : PT 7979797779747779 -> CT 68ab0a189c983942
+    Tamper 1b : REJECTED (PASS) | Tag: aa4a7eb9fdaf3ab91743feac9ddc6e11
+  Stage 4 (SW Dec -> PNG)   : PASS | TAG=35898/35898 | Diff=0/2297472B | 60604.6ms
+
+[4] FILE DA LUU TAI: /mnt/sd/demo/output
+  * Anh xem ngay (Stage 4)  : tau_hoa_4tiles_sr2x_decrypted.png
+  * Anh ghep 3 khung        : tau_hoa_4tiles_compare.png
+  * Anh nhieu ma hoa AES    : tau_hoa_4tiles_aes_encrypted.png
+  * File .kvec ma hoa       : tau_hoa_4tiles_sr2x.kvec
+  * Ghi chu bao cao (.txt)  : bao_cao_so_lieu.txt
+========================================================================
