@@ -39,6 +39,17 @@ flowchart LR
 | **UltraRAM (`URAM288`)** | `48 / 64` (**`75.00%`**) | `8` Activation URAM + `40` Local Workspace (`1,310,720 B`) |
 | **DSP48E2** | `1,088 / 1,248` (**`87.18%`**) | `1,024` MAC Array + `64` Requant/LeakyReLU |
 
+### Kết quả đo đạc thực tế trên Board AMD Kria KV260 (Từ thẻ microSD)
+
+Toàn bộ nhật ký, bảng số liệu CSV và **36 file kết quả đầu ra** (ảnh sau giải mã, ảnh so sánh 3 khung, ảnh nhiễu AES và gói mã hóa `.kvec`) chạy trực tiếp trên kit KV260 đã được lưu tại [**`benchmarks/kv260_sd_card_results/`**](benchmarks/kv260_sd_card_results/):
+
+| Hạng mục kiểm chứng trên KV260 | Kết quả đo thực tế (`impl_2` v1 ABI v4) | Chi tiết |
+|---|---|---|
+| **Bit-Exact Self-Test (`112×76 -> 224×152`)** | **`PASS` (`Diff = 0 / 102,144 B`)** | FPGA `5,150.69 ms` · `351/351` layers · NIST TC16 `Enc/Dec/Tamper = PASS` |
+| **Chạy khép kín 4 chặng trên `9` ảnh** | **`100% PASS` (tới HD `1280×720`)** | `0 B` sai khác · từ chối 100% giả mạo `1-bit` · tự động xóa trắng DDR (`YES`) |
+| **Tăng tốc phần cứng AES-256-GCM** | **`12.52× – 12.78×`** | `aes_final_ip_0` vs AES-GCM phần mềm trên ARM Cortex-A53 (`7.9999 b/B` entropy) |
+| **Cải thiện độ nét (`Laplacian` vs Bicubic 2×)** | **`+51.7%` đến `+4520.9%`** | [`bao_cao_so_lieu.txt`](benchmarks/kv260_sd_card_results/bao_cao_so_lieu.txt) · [`summary_metrics.csv`](benchmarks/kv260_sd_card_results/summary_metrics.csv) |
+
 ---
 
 ## Bắt đầu nhanh (Quickstart)
@@ -99,6 +110,7 @@ realesrgan-aes-kv260-soc/
 ├── handover/
 │   ├── realesrgan_regs.h                      # C header thanh ghi IP Real-ESRGAN (0xA000_0000, v1 ABI v4)
 │   └── aes_gcm_regs.h                         # C header thanh ghi IP AES-256-GCM (0xA001_0000)
+├── benchmarks/kv260_sd_card_results/          # Nhật ký, summary_metrics.csv & 36 file kết quả chạy thật trên KV260
 ├── docs/
 │   ├── HUONG_DAN_VAN_HANH_VA_PHAT_TRIEN.md    # Hướng dẫn chi tiết PC Demo, KV260, Vivado & PetaLinux
 │   ├── SOC_HANDOVER.md                        # Tài liệu bàn giao SoC chi tiết cho FPGA / Embedded / AI
@@ -139,4 +151,5 @@ realesrgan-aes-kv260-soc/
 - **Tài liệu bàn giao kỹ thuật SoC (`realesrgan_aes_soc`)**: [`docs/SOC_HANDOVER.md`](docs/SOC_HANDOVER.md)
 - **Kiến trúc phần cứng SoC & Timing/Resource**: [`docs/KIEN_TRUC_HE_THONG_SOC.md`](docs/KIEN_TRUC_HE_THONG_SOC.md)
 - **Đặc tả giao tiếp IP Real-ESRGAN ABI v4**: [`ip/realesrgan_x2plus/ABI.md`](ip/realesrgan_x2plus/ABI.md)
+- **Kết quả đo đạc thực tế trên thẻ nhớ KV260**: [`benchmarks/kv260_sd_card_results/README.md`](benchmarks/kv260_sd_card_results/README.md)
 - **Hướng dẫn chạy demo trên thẻ nhớ KV260**: [`kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md`](kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md)

@@ -320,12 +320,16 @@ Trích xuất từ các báo cáo Vivado 2025.2 tại `Vivado/project/project.ru
    - `simulation/int8-reference/x2plus_int8_reference.zip`
    - `simulation/int8-reference/vector_01.npz`
    - `docs/REALESRGAN_X2PLUS_INT8_HANDOFF.md`
+3. **Bộ số liệu & kết quả kiểm thử thực tế trên phần cứng KV260 (từ thẻ microSD)**:
+   - `benchmarks/kv260_sd_card_results/README.md` (tóm tắt đầy đủ Self-Test bit-exact, 9 ảnh 4-Stage AES+AI, speedup `12.52× – 12.78×`)
+   - `benchmarks/kv260_sd_card_results/bao_cao_so_lieu.txt` & `benchmarks/kv260_sd_card_results/summary_metrics.csv`
+   - `benchmarks/kv260_sd_card_results/output/*` (`*_sr2x_decrypted.png`, `*_compare.png`, `*_aes_encrypted.png`, `*_sr2x.kvec`)
 
 ---
 
 ## 6. Checklist Các Bước Nên Làm Trước Khi Nén Gửi Gói Bàn Giao
 
-> **Cảnh báo Git:** Thư mục `Vivado/` đang nằm trong `.gitignore`. Nếu bạn bàn giao bằng cách share Git repository thay vì nén thư mục, các file `.xpr`, `.bd`, `.xsa`, `.bit`, `.hwh` và `ip_repo_realesrgan_aes/` sẽ **không có trong Git**. Hãy copy các file ở Mục 5 vào một gói bàn giao riêng (ví dụ `handover_pkg/`) hoặc chạy các lệnh xuất dưới đây.
+> **Lưu ý repo bàn giao GitHub:** Trong repository bàn giao này (`realesrgan-aes-kv260-soc`), thư mục `Vivado/` (bao gồm `.xpr`, `.bd`, `.bit`, `.xsa`, `.hwh`, `ip_repo_realesrgan_aes/`) và `benchmarks/kv260_sd_card_results/` **đã được lưu trực tiếp trong Git**; riêng `image.ub` (~58 MB) được gắn trong GitHub Release `v1.0.0`. Nếu muốn xuất thêm gói rời hoặc tái tạo BD sạch, có thể dùng các lệnh Tcl bên dưới:
 
 1. **Xuất sơ đồ Block Design ra PDF** (trong Vivado Tcl Console sau khi mở `realesrgan_aes_soc.bd`):
    ```tcl

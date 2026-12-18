@@ -84,6 +84,14 @@ sh /mnt/sd/demo/start.sh
 
 > Trong `start.sh`, bạn dùng trực tiếp Menu `[0-6]` trên PuTTY (bao gồm Self-Test, 4-Stage Pipeline, Tile Sweep, ARM CPU Speedup, Batch Images, Decrypt `.kvec`). Khi tắt board nhớ chạy `umount /mnt/sd && poweroff`. Chi tiết xem ở [`HUONG_DAN_CHAY.md`](../kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md).
 
+### 2.1 Bộ số liệu & ảnh kết quả chạy thực tế trên KV260 đã lưu sẵn
+
+- Toàn bộ số liệu chạy trực tiếp trên board KV260 (từ thẻ microSD thực tế) đã được lưu lại tại [`benchmarks/kv260_sd_card_results/README.md`](../benchmarks/kv260_sd_card_results/README.md), kèm log gốc [`bao_cao_so_lieu.txt`](../benchmarks/kv260_sd_card_results/bao_cao_so_lieu.txt), bảng tổng hợp [`summary_metrics.csv`](../benchmarks/kv260_sd_card_results/summary_metrics.csv) và **36 file đầu ra** cho 9 ảnh (lên tới HD `1280×720`, tốc độ AES phần cứng nhanh hơn ARM Cortex-A53 **`12.52× – 12.78×`**).
+- Bạn có thể thử giải mã và kiểm tra GMAC Tag bất kỳ gói `*_sr2x.kvec` nào do KV260 tạo ra ngay trên PC:
+  ```powershell
+  python kv260_sd_deploy/sd_card_root/demo/pc_aes_tool.py decrypt benchmarks/kv260_sd_card_results/output/01_plate_sr2x.kvec 01_plate_verify.png
+  ```
+
 ---
 
 ## Phần 3 — Mở xem thiết kế, chỉnh sửa RTL & Build lại Bitstream (Vivado 2025.2)
