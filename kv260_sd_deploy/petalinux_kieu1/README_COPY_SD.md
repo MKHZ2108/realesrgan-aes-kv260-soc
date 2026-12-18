@@ -1,46 +1,33 @@
-# Hướng dẫn nhanh cho Kria KV260 (Thẻ microSD Kiểu 1)
+# Hướng dẫn nhanh Kria KV260 (Thẻ microSD Kiểu 1)
 
-## 1. Khởi động nhanh với 2 lệnh trên PuTTY (`Serial`, `115200` 8N1)
+> Ngôn ngữ: [English](README_COPY_SD.en.md) | **Tiếng Việt**
 
-Sau khi cấp nguồn 12V cho KV260 và đăng nhập (`root` / `root` hoặc `petalinux` rồi `sudo su`):
+## 1. Khởi động nhanh trên PuTTY (Serial `115200` 8N1)
+Cấp nguồn 12V cho KV260, đăng nhập (`root` / `root` hoặc `petalinux` rồi `sudo su`), sau đó chạy 2 lệnh:
 
-```bash
-mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd   # (nếu lsblk báo mmcblk1p1 thì thay bằng mmcblk1p1)
+```sh
+mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd   # đổi sang mmcblk1p1 nếu lsblk báo khác
 sh /mnt/sd/demo/start.sh
 ```
 
-Chương trình mở ngay **Menu tương tác `[0-6]`** trên PuTTY:
-1. **`[1]` Board Health + Bit-Exact Self-Test**: Kiểm tra FPGA, clock `pl0`/`pl1`, `vector_01` (`102,144/102,144 B`, 0 sai khác) và `AES-256-GCM TC16`.
-2. **`[2]` Run Single Image 4-Stage Pipeline**: Chọn 1 ảnh `.png` trong `demo/images/` (tùy chọn thử giả lập sửa 1-bit để kiểm chứng chặn AI) $\rightarrow$ chạy đủ 4 chặng và xuất `*_sr2x_decrypted.png`, `*_compare.png`, `*_sr2x.kvec`.
-3. **`[3]` FPGA Tile Sweep Benchmark**: Quét kích thước tile trên FPGA qua ngưỡng `1.25 MiB` (40 × URAM288).
-4. **`[4]` ARM CPU vs FPGA Speedup Benchmark**: Chạy đối chiếu INT8 bit-exact trên CPU ARM (`cpu_int8_bench.c` / NumPy) so với FPGA.
-5. **`[5]` Batch Benchmark Images**: Đo nhanh N hoặc toàn bộ ảnh mẫu.
-6. **`[6]` Decrypt & Verify `.kvec` on Board**: Giải mã trực tiếp file `.kvec` sang `.png` ngay trên KV260.
+Menu tương tác `[1-6]` (`0` để thoát):
+- `[1]` Board Health + Bit-Exact Self-Test: Kiểm tra FPGA, clock `pl0`/`pl1`, `vector_01` (`102,144/102,144 B`) và AES-256-GCM TC16.
+- `[2]` Run Single Image 4-Stage Pipeline: Chọn ảnh `.png`, tùy chọn giả lập lỗi 1-bit, chạy 4 chặng và xuất ảnh kết quả + `.kvec`.
+- `[3]` FPGA Tile Sweep Benchmark: Quét kích thước tile qua ngưỡng `1.25 MiB` (40 x URAM288).
+- `[4]` ARM CPU vs FPGA Speedup Benchmark: Chạy đối chiếu INT8 bit-exact trên CPU ARM so với FPGA.
+- `[5]` Batch Benchmark Images: Đo `N` hoặc toàn bộ ảnh mẫu trong `demo/images/`.
+- `[6]` Decrypt & Verify .kvec on Board: Giải mã `.kvec` sang `.png` ngay trên KV260.
 
----
-
-## 2. Cấu trúc thẻ nhớ microSD (Format **FAT32**)
-
-Copy nguyên **5 mục** (`BOOT.BIN`, `image.ub`, `boot.scr`, `system.bit`, `demo/`) vào thư mục gốc thẻ nhớ FAT32 *(lưu ý tải thêm `image.ub` từ gói `kv260_sd_boot_v1.0.0.zip` trong GitHub Releases nếu chưa có sẵn)*:
+## 2. Cấu trúc gốc thẻ nhớ microSD (FAT32)
+Chép 5 mục sau vào thư mục gốc thẻ microSD FAT32 (tải `image.ub` từ gói `kv260_sd_boot_v1.0.0.zip` trong GitHub Release `v1.0.0` nếu chưa có):
 
 ```text
-E:\  (Thẻ microSD - FAT32)
-├── BOOT.BIN        (FSBL + PMUFW + Bitstream PL + U-Boot)
-├── image.ub        (Linux Kernel 6.12 + Device Tree + Initramfs Python 3 + devmem2)
-├── boot.scr        (Script tự nạp system.bit lên FPGA rồi boot image.ub)
-├── system.bit      (Bitstream Dual-Clock Real-ESRGAN x2plus 200MHz + AES-256-GCM 100MHz)
-└── demo\
-    ├── start.sh             (Lệnh khởi chạy nhanh Menu CLI kv260_demo.py)
-    ├── kv260_demo.py        (Ứng dụng Python hợp nhất Menu [0-6] & CLI)
-    ├── hw_driver.py         (Driver Real-ESRGAN 0xA000_0000 + AES-256-GCM 0xA001_0000)
-    ├── hw_benchmark.py      (Tile Sweep + ARM CPU vs FPGA Speedup Benchmark)
-    ├── cpu_int8_bench.c     (C99/OpenMP INT8 reference inference trên CPU)
-    ├── png_codec.py         (Giải mã/mã hóa PNG + Bicubic 2x thuần Python stdlib)
-    ├── metrics.py           (Laplacian, Tenengrad, PSNR/SSIM, bit-exact, CSV)
-    ├── x2plus_v4.bin        (Trọng số 23-RRDB INT8: 16,821,328 bytes)
-    ├── vector_01_input.png / vector_01_golden.raw
-    ├── images\              (16 ảnh mẫu 01_plate..16_small + CHUYEN_ANH_PNG.bat + DOWNSCALE_TILE.bat)
-    └── output\              (Lưu *_sr2x.kvec, *_sr2x_decrypted.png, *_compare.png, bao_cao_so_lieu.txt)
+<SD_ROOT>/
+├── BOOT.BIN     (FSBL + PMUFW + Bitstream PL + U-Boot)
+├── image.ub     (Linux Kernel 6.12 + Device Tree + Initramfs Python 3 + devmem2)
+├── boot.scr     (Tự nạp system.bit lên FPGA và boot image.ub)
+├── system.bit   (Bitstream Real-ESRGAN x2plus 200 MHz + AES-256-GCM 100 MHz)
+└── demo/        (start.sh, kv260_demo.py, driver/benchmark, x2plus_v4.bin, images/, output/)
 ```
 
-Chi tiết lệnh chạy & công cụ chuẩn bị ảnh xem thêm tại [`../sd_card_root/demo/HUONG_DAN_CHAY.md`](../sd_card_root/demo/HUONG_DAN_CHAY.md).
+Xem chi tiết lệnh CLI và công cụ chuẩn bị ảnh tại [HUONG_DAN_CHAY.md](../sd_card_root/demo/HUONG_DAN_CHAY.md).

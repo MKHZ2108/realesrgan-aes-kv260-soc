@@ -1,58 +1,45 @@
 # Bàn giao Real-ESRGAN x2plus INT8 cho KV260
 
-Cập nhật 26/11/2026. Tham chiếu đóng gói cho hệ thống Kria KV260.
+> Ngôn ngữ: [English](REALESRGAN_X2PLUS_INT8_HANDOFF.en.md) | **Tiếng Việt**
 
-## Quyết định đã chốt
+Hợp đồng lượng tử hóa và bộ dữ liệu tham chiếu cho mô hình `RealESRGAN_x2plus` đầy đủ 23 khối RRDB (RGB vào, RGB ×2 ra) trên AMD Kria KV260.
 
-- Mô hình chính là **Real-ESRGAN x2plus nguyên bản**, RGB vào, RGB ra, phóng ×2. Dùng checkpoint đã huấn luyện và lượng tử hóa sau huấn luyện trên PC. X2plus là kiến trúc RRDB 23 khối.
-- Giai đoạn đầu chạy **một vùng ảnh**, lấy **128×64 → 256×128** làm kích thước mục tiêu. Mẫu kiểm tra đã lưu có kích thước **112×76 → 224×152** và là mẫu nên dùng để đối chiếu đầu ra trước.
-- Yêu cầu xuyên suốt là **ARM gửi một `START` mỗi job**. PL tự đọc DDR, chạy toàn bộ các lớp, ghi ảnh kết quả rồi phát IRQ. ARM có thể nạp gói ở lúc khởi tạo và chuyển địa chỉ ảnh, bảng lệnh, đầu ra ở lúc giao việc. Lịch đọc/ghi từng tầng do PL điều khiển.
-- Chất lượng ưu tiên là đọc **đúng ký tự biển số và chữ nhỏ**. Khi cần so ảnh, dùng **7 trường hợp khác nhau** và giữ cả ảnh bicubic để thấy lợi ích thực tế. M4C16 là mốc so sánh của đồ án.
-- RRDB rút gọn 0,76 MB và CNN ×2 8/12 lớp là cấu hình từng cân nhắc. Chúng chưa có checkpoint hay kết quả xác nhận và hiện không phải mô hình chính.
+## Phạm vi mô hình & Mục tiêu
 
-## Đã hoàn thành và các file cần mở
+- Kiến trúc: `RealESRGAN_x2plus` nguyên bản 23 khối RRDB (phóng ×2), lượng tử hóa sau huấn luyện sang INT8 đối xứng; ARM ghi `START` một lần mỗi job, PL tự chạy DMA và báo IRQ khi xong.
+- Kích thước ROI: `112x76 -> 224x152` cho đối chiếu bit-exact (`vector_01.npz`) và `128x64 -> 256x128` cho mục tiêu triển khai chính.
+- Dung lượng gói: `16,689,600` byte trọng số (INT8) + `54,284` byte bias (INT32 LE) trước đóng gói, tạo thành gói ABI v4 `16,821,328 B` (đã loại `92` phép nhân hằng `×1.0`).
+- Chất lượng (7 ảnh): PSNR INT8 so với FP32 đạt `31.08 - 35.05 dB` trên 7 cảnh biển số/đường phố; hai biển `KC4Z3X` và `YG9X2G` đọc được bằng mắt (cảnh cổng tối thêm ít nhiễu so với FP32).
+- Mốc so sánh: ~1,033 GMAC cho toàn khung `640x360` (~0.081 GMAC cho M4C16 ở ROI `128x64`).
+
+## File tham chiếu & Tài liệu liên quan
 
 | File | Công dụng |
 |---|---|
-| [RealESRGAN_x2plus.pth](../work/so-sanh-mo-hinh/real-sr-x2-comparison/RealESRGAN_x2plus.pth) | Checkpoint FP32 gốc. |
-| [run.py](../work/realesrgan/realesrgan-x2-int8/run.py) | Hiệu chuẩn, chạy tham chiếu INT8, xuất gói, tạo ảnh và mẫu kiểm tra. |
-| [x2plus_int8_reference.zip](../ip/realesrgan_x2plus/reference/x2plus_int8_reference.zip) | Gói tham chiếu gồm `graph.json`, `weights_i8.bin` và `bias_i32le.bin`. |
-| [vector_01.npz](../ip/realesrgan_x2plus/reference/vector_01.npz) | Tensor mẫu để đối chiếu đầu vào và đầu ra RTL. |
-| [results.json](../work/realesrgan/realesrgan-x2-int8/results.json) | Kích thước từng ảnh, padding, sai khác FP32–INT8 và số byte trọng số/bias. |
+| [`models/fp32/rrdbnet_arch.py`](../models/fp32/rrdbnet_arch.py) | Định nghĩa kiến trúc RRDBNet FP32 (23 khối RRDB). |
+| [`simulation/int8-reference/run.py`](../simulation/int8-reference/run.py) | Hiệu chuẩn PTQ, chạy tham chiếu INT8 và xuất vector kiểm tra. |
+| [`ip/realesrgan_x2plus/reference/x2plus_int8_reference.zip`](../ip/realesrgan_x2plus/reference/x2plus_int8_reference.zip) | Gói tham chiếu cố định (`graph.json`, `weights_i8.bin`, `bias_i32le.bin`). |
+| [`ip/realesrgan_x2plus/reference/vector_01.npz`](../ip/realesrgan_x2plus/reference/vector_01.npz) | Vector kiểm tra bit-exact (`input_i8_nchw` `[1,3,76,112]`, `output` `[1,3,152,224]`). |
+| [`KIEN_TRUC_HE_THONG_SOC.md`](KIEN_TRUC_HE_THONG_SOC.md) | Sơ đồ tích hợp SoC dual-clock trên KV260 và phân vùng DDR. |
+| [`../ip/realesrgan_x2plus/ABI.md`](../ip/realesrgan_x2plus/ABI.md) | Định dạng gói nhị phân ABI v4, bản đồ workspace và thanh ghi AXI4-Lite. |
 
-Gói chứa **16.689.600 byte trọng số INT8** và **54.284 byte bias INT32**, chưa tính bảng mô tả. Đã kiểm tra danh sách toán tử, thứ tự phụ thuộc, offset trong hai file nhị phân, CRC của ZIP, kiểu/kích thước tensor mẫu và khả năng mở cả 7 ảnh. Một điểm ảnh đầu ra của conv đầu tiên đã được đối chiếu bằng tích vô hướng số nguyên trực tiếp. Toàn bộ dữ liệu này là **tham chiếu trên PC**. Đối chiếu RTL và thử trên KV260 là phần việc tiếp theo.
+## Quy ước số học & Lịch toán tử
 
-### Kết quả 7 ảnh
+- Bố cục dữ liệu: Tensor NCHW và trọng số conv OIHW liên tục dùng signed INT8 đối xứng `[-127, 127]` (`zero_point = 0`); scale activation theo tensor, scale trọng số theo từng kênh đầu ra.
+- Toán tử trong đồ thị: `351` conv, `279` LeakyReLU, `276` concat, `93` add, `2` upsample nearest ×2 và `1` pixel-unshuffle (`92` nhân hằng ở đồ thị chưa đóng gói).
+- Tích lũy: Bias signed INT32 little-endian và bộ tích lũy INT32; cận trị tuyệt đối lớn nhất sau bias trên bộ trọng số đóng gói là `6,069,520`.
+- Requantize: Trung gian signed 64-bit sau nhân hệ số kênh, dịch phải số học `28..30` bit với làm tròn nửa lên (đúng nửa về phía dương), sau đó bão hòa về `[-127, 127]`.
+- Toán tử phần tử & padding: Add căn scale trước khi cộng và làm tròn; Concat căn scale từng đầu vào trước khi nối; chiều ảnh lẻ được đệm phản chiếu (reflect-pad) bên phải/dưới trước pixel-unshuffle và cắt bỏ sau khi phóng ×2.
+- Bảng tra RGB: Manifest chứa bảng tra 256 mục `RGB UINT8 -> INT8` đầu vào và `INT8 -> RGB UINT8` đầu ra khớp `vector_01.npz` (`output_rgb_u8_hwc` `[152,224,3]`).
 
-Hai biển có nhãn `KC4Z3X` và `YG9X2G` vẫn đọc được bằng mắt trên bản INT8. Mẫu cổng tối có thêm nhiễu so với FP32. PSNR INT8 so với **chính đầu ra FP32** trên 7 ảnh nằm trong khoảng **31,08–35,05 dB**. Đây là thước đo hai đầu ra khác nhau bao nhiêu. Kiểm tra tỷ lệ đọc đúng trên bộ ảnh có nhãn lớn hơn vẫn cần thực hiện.
+## Đóng gói & Kiểm chứng
 
-- [Biển số nhỏ KC4Z3X](../work/realesrgan/realesrgan-x2-int8/01-bien-so-rat-xa.png)
-- [Biển số góc xiên YG9X2G](../work/realesrgan/realesrgan-x2-int8/02-bien-so-goc-xien.png)
-- [Biển hiệu trong video](../work/realesrgan/realesrgan-x2-int8/03-bien-hieu-video.png)
-- [Biển tên đường](../work/realesrgan/realesrgan-x2-int8/04-ten-duong.png)
-- [Cổng ban đêm](../work/realesrgan/realesrgan-x2-int8/05-cong-dem.png)
-- [Tường và hàng rào nhòe](../work/realesrgan/realesrgan-x2-int8/06-tuong-xa.png)
-- [Vách đá ở xa](../work/realesrgan/realesrgan-x2-int8/07-bo-vach-da.png)
-
-## Quy ước số học của bản tham chiếu
-
-- Tensor dùng NCHW. Trọng số conv lưu liên tục theo OIHW. Offset trong manifest tính bằng byte. Trọng số và activation dùng signed INT8, khoảng **[−127, 127]**, zero-point bằng 0. Scale activation theo từng tensor và scale trọng số theo từng kênh đầu ra. Bias là signed INT32 little-endian.
-- Mỗi toán tử có `inputs`, `output` và tham số của nó trong `graph.json`. Mỗi conv có shape, padding, offset trọng số/bias, hệ số nhân theo kênh và số bit dịch. Toàn bộ lịch hiện có **351 conv, 279 LeakyReLU, 276 concat, 93 add, 92 nhân hằng, 2 upsample nearest và 1 pixel-unshuffle**.
-- Tích lũy conv theo miền INT32. Cận trị tuyệt đối lớn nhất đã tính từ trọng số/bias đóng gói là **6.069.520**. Chương trình PC dùng binary64 làm vật mang cho phép tích chập số nguyên, rồi đưa tổng trở lại miền số nguyên để requantize. Đây là cách tạo đầu ra tham chiếu, còn thực thi phần MAC trên FPGA dùng số nguyên.
-- Sau phép nhân hệ số, tham chiếu dùng trung gian signed 64 bit và số dịch theo toán tử, hiện từ **28 đến 30 bit**. Quy tắc là cộng nửa đơn vị trước khi dịch phải số học, trường hợp đúng nửa làm tròn về phía dương, rồi bão hòa về **[−127, 127]**. Add căn scale rồi cộng trước vòng làm tròn. Concat căn scale từng đầu vào trước khi nối.
-- Manifest có bảng tra đổi RGB UINT8 sang INT8 và đổi tensor kết quả về RGB UINT8. Trong `vector_01.npz`, `input_i8_nchw` có shape `[1,3,76,112]`, `output_i8_nchw` có shape `[1,3,152,224]` và `output_rgb_u8_hwc` có shape `[152,224,3]`.
-- Khi chiều ảnh lẻ, chương trình đệm phản chiếu bên phải hoặc dưới cho chẵn trước pixel-unshuffle và cắt phần đệm sau khi phóng ×2. Biển tên đường rộng 227 pixel đã kiểm tra trường hợp này.
-- **Chốt hợp đồng số học trước khi viết post-process.** Tham chiếu hiện dùng hệ số có thể tới 31 bit trị tuyệt đối. [post_process.sv](../rtl/post_process.sv) dùng hệ số 16 bit, giới hạn tổng sau bias về signed 27 bit và có thứ tự bão hòa/kích hoạt riêng. Nếu chọn hệ số hẹp hơn hoặc ghép các toán tử, cần cập nhật tham chiếu, tạo lại vector và kiểm tra lại 7 ảnh trước khi dùng để đối chiếu.
-
-## Kiến trúc và triển khai
-
-Xem [kiến trúc SoC KV260](KIEN_TRUC_HE_THONG_SOC.md) và [ABI Real-ESRGAN v4](../ip/realesrgan_x2plus/ABI.md) để xem sơ đồ tích hợp, lịch song song và kết quả triển khai 200 MHz thực tế. Hai số đối chiếu bổ sung: M4C16 cần khoảng 0,081 GMAC cho ROI 128×64; x2plus cần khoảng 1.033 GMAC cho toàn khung 640×360.
-
-## Đóng gói & đối chiếu lại trên PC
-
-Sử dụng gói tham chiếu đi kèm sẵn tại `ip/realesrgan_x2plus/reference/` (`x2plus_int8_reference.zip`, `vector_01.npz`) cùng PyTorch, NumPy và Pillow:
+Chạy tại thư mục gốc repo với PyTorch, NumPy và Pillow:
 
 ```powershell
 python -X utf8 ip/realesrgan_x2plus/pack_x2plus_hw.py verify
 python -X utf8 ip/realesrgan_x2plus/pack_x2plus_hw.py pack --output kv260_sd_deploy/sd_card_root/demo/x2plus_v4.bin
 ```
+
+- `verify` kiểm tra tính nhất quán đồ thị/nhị phân và xác nhận `0/102,144` byte sai khác so với `vector_01.npz`.
+- `pack` tạo gói `x2plus_v4.bin` (`16,821,328 B`) sẵn sàng nạp vào DDR từ PS.
