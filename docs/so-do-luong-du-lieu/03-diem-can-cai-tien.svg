@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="diagram-title diagram-deck">
+<title id="diagram-title">Ba việc nên chốt trước khi tăng tốc</title><desc id="diagram-deck">Ưu tiên kiểm tra giao tiếp dữ liệu, vòng đời khung và độ khớp mô hình INT8.</desc>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#075cc6"/></marker>
+<marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#087a74"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7045a0"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#aa501c"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a8353f"/></marker>
+</defs>
+<rect x="0" y="0" width="1680" height="1050" rx="0" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1680" height="138" rx="0" fill="#122841" stroke="none" stroke-width="1.5"/>
+<text x="48" y="36" fill="#8fd5d1" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start">ECBSR-M4C16  /  03  ĐIỂM CẦN CẢI TIẾN</text>
+<text x="48" y="85" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="45" font-weight="700" text-anchor="start">Ba việc nên chốt trước khi tăng tốc</text>
+<text x="49" y="116" fill="#d3e0ec" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start">Ưu tiên kiểm tra giao tiếp dữ liệu, vòng đời khung và độ khớp mô hình INT8.</text>
+<rect x="44" y="159" width="1592" height="265" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="64" y="193" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">1. Đóng gói byte giữa DMA và RTL</text>
+<rect x="45" y="215" width="694" height="194" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+<text x="65" y="242" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">HIỆN TẠI</text>
+<text x="799" y="242" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">THAY ĐỔI ĐỀ XUẤT</text>
+<polyline points="744,282 784,282" fill="none" stroke="#aa501c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#o)"/>
+<rect x="44" y="441" width="1592" height="251" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="64" y="475" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">2. Bắt tay đầu ra và kết thúc khung</text>
+<rect x="45" y="497" width="694" height="181" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+<text x="65" y="524" fill="#a8353f" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">HIỆN TẠI</text>
+<text x="799" y="524" fill="#a8353f" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">THAY ĐỔI ĐỀ XUẤT</text>
+<polyline points="744,564 784,564" fill="none" stroke="#a8353f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#r)"/>
+<rect x="44" y="710" width="1592" height="273" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="64" y="744" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">3. Trọng số và tham số lượng tử hóa</text>
+<rect x="45" y="766" width="694" height="193" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+<text x="65" y="793" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">HIỆN TẠI</text>
+<text x="799" y="793" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">THAY ĐỔI ĐỀ XUẤT</text>
+<polyline points="744,833 784,833" fill="none" stroke="#7045a0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#p)"/>
+<text x="65" y="279" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start">Driver · các pixel nén liền byte</text>
+<rect x="65" y="292" width="69" height="32" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="99.5" y="313.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P0</text>
+<rect x="144" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="178.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P1</text>
+<rect x="223" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="257.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P2</text>
+<rect x="302" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="336.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P3</text>
+<rect x="381" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="415.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P4</text>
+<rect x="460" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="494.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P5</text>
+<rect x="539" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="573.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P6</text>
+<rect x="618" y="292" width="69" height="32" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="652.5" y="313.44" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">P7</text>
+<text x="65" y="350" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">RTL chỉ lấy lane 0 khi nhận ảnh.</text>
+<text x="65" y="378" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">RTL phát 16 byte hợp lệ, trong đó 4 byte là C0–C3.</text>
+<text x="799" y="279" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="650" text-anchor="start">Chế độ kiểm chứng · một beat 16 byte cho mỗi pixel</text>
+<rect x="799" y="295" width="360" height="29" rx="7" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="979.0" y="315" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Y ở lane 0 · 15 lane còn lại = 0</text>
+<rect x="1195" y="295" width="360" height="29" rx="7" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1375.0" y="315" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Nhận C0–C3 từ bốn lane thấp</text>
+<text x="799" y="350" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Cả hai buffer DMA có dạng [H×W,16].</text>
+<text x="799" y="378" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Kiểm bằng ảnh đánh số và trọng số 0.</text>
+<text x="65" y="556" fill="#132740" font-family="Consolas,monospace" font-size="18" font-weight="600" text-anchor="start">TREADY   1      0      0      1</text>
+<text x="65" y="586" fill="#a8353f" font-family="Consolas,monospace" font-size="18" font-weight="600" text-anchor="start">TDATA    P0     P1     P2     P3</text>
+<text x="65" y="624" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">P1 và P2 có thể trôi qua trong lúc bên nhận chờ.</text>
+<text x="65" y="652" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Sau hàng cuối, rd_row_cnt về 0 và có thể chạy lại.</text>
+<text x="799" y="556" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="650" text-anchor="start">Giữ beat đang chờ và chặn chạy lại khung</text>
+<text x="799" y="592" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">FIFO đầu ra giữ P1 cho tới khi READY = 1.</text>
+<text x="799" y="620" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Chỉ cho lớp 6 bắt đầu khi FIFO còn chỗ cho cả hàng.</text>
+<text x="799" y="648" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Chốt hoàn tất khi VALID ∧ READY ∧ TLAST.</text>
+<text x="65" y="824" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="650" text-anchor="start">Lớp cuối đọc 9 tap × 16 kênh vào = 144 word.</text>
+<text x="65" y="857" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Nhánh trọng số thô đang dự trù 36 word.</text>
+<text x="65" y="885" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Bias, multiplier và slope của lớp cuối dùng chung.</text>
+<text x="799" y="824" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="650" text-anchor="start">Một quy ước xuất trọng số cho cả sáu lớp</text>
+<rect x="799" y="842" width="434" height="29" rx="7" fill="#f2eafa" stroke="none" stroke-width="1.5"/>
+<text x="1016.0" y="862" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">[tap][kênh vào][kênh ra]</text>
+<text x="799" y="896" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Kiểm số word: 9 / 144 / 144 / 144 / 144 / 144.</text>
+<text x="799" y="924" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Đối chiếu từng lớp với Python trước khi tách bộ tham số.</text>
+<text x="65" y="968" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="start">Tiêu chí khung thử · đủ H×W beat đúng thứ tự · TLAST đúng một lần · dữ liệu giữ ổn định khi READY = 0.</text>
+<path d="M44 1008 H1636" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="45" y="1033" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">Nguồn trong repo · accelerator_top_axi.sv · ecbsr_layer_stage.sv · accelerator_top.sv · ai_accel_driver_v4.py</text>
+</svg>

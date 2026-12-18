@@ -55,6 +55,8 @@ REG_HEIGHT = 0x34
 REG_INPUT_STRIDE = 0x38
 REG_OUTPUT_STRIDE = 0x3C
 
+LOCAL_WORKSPACE_BYTES = 1_310_720  # 40 x URAM288 on-chip workspace cache (1.25 MiB)
+
 STATUS_BUSY = 1 << 0
 STATUS_DONE = 1 << 1
 STATUS_ERROR = 1 << 2
@@ -524,7 +526,9 @@ class RealESRGANHardware:
                     if progress_cb
                     else None
                 )
-                tile_out, t_hw, last_layer = self._run_tile_hw(tile_in, tw, th, progress_cb=tile_cb)
+                tile_out, t_hw, last_layer = self._run_tile_hw(
+                    tile_in, tw, th, progress_cb=tile_cb
+                )
                 hw_total += t_hw
                 tiles += 1
                 keep_x0 = 0 if tx_idx == 0 else TILE_OVERLAP
@@ -989,7 +993,12 @@ class SimAccelerator:
 
     backend_name = "SIM-MODE (Dry-Run)"
 
-    def __init__(self, model_path: str, golden_raw_path: Optional[str] = None, golden_in_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        model_path: str,
+        golden_raw_path: Optional[str] = None,
+        golden_in_path: Optional[str] = None,
+    ) -> None:
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model binary not found: {model_path}")
         self.model_size = os.path.getsize(model_path)
@@ -1041,7 +1050,9 @@ class SimAccelerator:
             out_rgb, ow, oh = _sharpen_preview_2x(rgb_bytes, width, height)
         tot_ms = (time.perf_counter() - t0) * 1000.0
         # Simulated 200 MHz RTL throughput estimate (~85 ms for 112x76)
-        tiles = len(_tile_coords(width, MAX_HW_DIM, TILE_OVERLAP)) * len(_tile_coords(height, MAX_HW_DIM, TILE_OVERLAP))
+        xs = _tile_coords(width, MAX_HW_DIM, TILE_OVERLAP)
+        ys = _tile_coords(height, MAX_HW_DIM, TILE_OVERLAP)
+        tiles = len(xs) * len(ys)
         est_hw_ms = round(85.0 * (width * height) / (112 * 76), 2)
         return {
             "rgb": out_rgb,
@@ -1192,7 +1203,8 @@ class SimAccelerator:
 
 
 def open_accelerator(
-    demo_dir: str, force_sim: bool = False
+    demo_dir: str,
+    force_sim: bool = False,
 ) -> RealESRGANHardware | SimAccelerator:
     """Open live KV260 hardware driver or --sim dry-run backend."""
     model_path = os.path.join(demo_dir, "x2plus_v4.bin")

@@ -1,44 +1,46 @@
 # Hướng dẫn Vận hành, Xem Thiết kế, Mô phỏng & Phát triển Thêm
 
-Tài liệu dành cho người nhận repo để: **(1) chạy thử demo ngay trên PC**, **(2) nạp chạy thật trên kit AMD Kria KV260**, **(3) mở & chỉnh sửa thiết kế phần cứng trên Vivado 2025.2**, và **(4) mô phỏng XSim / đóng gói trọng số / build lại Linux**.
+Tài liệu dành cho người nhận repo để: **(1) chạy thử demo & benchmark trên PC**, **(2) nạp chạy thật trên kit AMD Kria KV260**, **(3) mở project Vivado 2025.2 / chỉnh sửa RTL / build lại Bitstream**, và **(4) mô phỏng XSim / lượng tử hóa / build lại PetaLinux**.
 
 ---
 
-## Phần 1 — Chạy thử Demo ngay trên PC (Không cần kit KV260)
+## Phần 1 — Chạy thử Demo & Benchmark ngay trên PC (Không cần kit KV260)
 
 Ứng dụng demo nằm tại [`kv260_sd_deploy/sd_card_root/demo/`](../kv260_sd_deploy/sd_card_root/demo/) và **chỉ dùng thư viện chuẩn Python 3** (không cần `pip install`, không cần PyTorch/OpenCV).
 
-### 1.1 Chạy Web Dashboard trực quan (`--sim`)
+### 1.1 Menu tương tác `[0-6]` & Các chế độ CLI (`--sim`)
 
 Từ thư mục gốc của repo:
 
 ```powershell
-python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode web --port 8080
-```
-
-Mở trình duyệt tại **`http://localhost:8080`**:
-- **Tab Khoanh vùng phóng to (ROI Zoom 2× / 4×)**: Chọn 1 trong 6 ảnh toàn cảnh ở `demo/scenes/`, kéo chuột khoanh vùng chữ/biển số nhỏ để đối chiếu **Bicubic** vs **Real-ESRGAN x2plus INT8**.
-- **Tab So sánh cả ảnh**: Thử 16 ảnh trong `demo/images/`, bật/tắt AES-256-GCM hoặc thử giả lập tấn công sửa 1-bit ciphertext/key để kiểm chứng cơ chế **chặn AI khi sai GMAC Tag**.
-- **Tab Xử lý Video**: Chạy thử các chuỗi frame PNG trong `demo/videos/`.
-
-### 1.2 Chạy Self-Test, CLI theo số ngắn (`1..16`) hoặc Menu `[0-6]`
-
-```powershell
-# Tự kiểm tra bit-exact Real-ESRGAN (diff_count=0 vs vector_01_golden.raw) + AES-256-GCM TC16
-python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode selftest
-
-# Chạy 1 ảnh qua đủ 4 chặng bảo mật (dùng số 1..16 hoặc tên ngắn, ví dụ 01_plate)
-python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode image --source 1
-
-# Benchmark giới hạn N ảnh đầu & giải mã lại .kvec (thêm --wrong-key để test sai khóa)
-python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode bench --limit 2
-python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode decrypt --source 1
-
-# Mở Menu tương tác [0-6] trên terminal ([6] Giải mã .kvec trực tiếp)
+# Mở Menu tương tác [0-6] trên Terminal
 python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim
 ```
 
-### 1.3 Công cụ mã hóa / giải mã file `.kvec` độc lập trên PC (`pc_aes_tool.py`)
+Hoặc gọi thẳng từng chức năng qua CLI:
+
+```powershell
+# [1] Tự kiểm tra bit-exact Real-ESRGAN (diff_count=0 vs vector_01_golden.raw) + AES-256-GCM TC16
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode selftest
+
+# [2] Chạy 1 ảnh qua đủ 4 chặng bảo mật (dùng số 1..16 hoặc tên ngắn, ví dụ 01_plate)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode image --source 1
+
+# [3] FPGA Tile Sweep Benchmark (quét kích thước tile qua ngưỡng 1.25 MiB = 40 URAM288)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode sweep --tiles 64x64,112x76,128x128,160x160,256x256
+
+# [4] CPU vs FPGA Speedup Benchmark (C99/OpenMP cpu_int8_bench.c, NumPy, hoặc Pure Python ABI v4)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode cpu --cpu-tiles 112x76 --cpu-rrdb 1 --cpu-threads 4
+# (Hoặc chạy trực tiếp hw_benchmark.py để chọn backend: --cpu-backend auto|c|numpy|python)
+
+# [5] Batch Benchmark N ảnh đầu trong demo/images/
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode bench --limit 3
+
+# [6] Giải mã trực tiếp file .kvec trong demo/output/ (thêm --wrong-key để test từ chối sai khóa)
+python kv260_sd_deploy/sd_card_root/demo/kv260_demo.py --sim --mode decrypt --source 1
+```
+
+### 1.2 Công cụ mã hóa / giải mã file `.kvec` độc lập trên PC (`pc_aes_tool.py`)
 
 ```powershell
 cd kv260_sd_deploy/sd_card_root/demo
@@ -53,12 +55,16 @@ python pc_aes_tool.py decrypt output/01_plate_sr2x.kvec
 python pc_aes_tool.py decrypt --wrong-key output/01_plate_sr2x.kvec
 ```
 
-### 1.4 Công cụ xử lý ảnh cho KV260 trên Windows & báo cáo tự động
+### 1.3 Công cụ xử lý ảnh cho KV260 trên Windows & báo cáo tự động
 
 - Trong [`kv260_sd_deploy/sd_card_root/demo/images/`](../kv260_sd_deploy/sd_card_root/demo/images/) có sẵn 2 tiện ích nhấp đúp / kéo-thả trên Windows:
   - **`CHUYEN_ANH_PNG.bat` (`convert_to_png.py`)**: Tự chuyển `.jpg`/`.bmp`/`.webp` trong thư mục ảnh thành `.png` không nén giữ nguyên độ phân giải gốc (cất ảnh gốc vào `_originals/`).
-  - **`DOWNSCALE_1_TILE.bat` (`downscale_1_tile.py`)**: Thu nhỏ ảnh lớn xuống tối đa 1 tile phần cứng (`<= 256×256`, cạnh chẵn) thành `*_1tile.png` để KV260 xử lý nhanh (~5–35 giây/ảnh).
-- Mọi kết quả benchmark/đo đạc được tự động lưu thành báo cáo text tại `demo/output/bao_cao_so_lieu.txt`.
+  - **`DOWNSCALE_TILE.bat` (`downscale_tile.py`)**: Thu nhỏ ảnh lớn theo số tile phần cứng KV260 (`8, 6, 3, 2, 1` tile — tối đa 1 tile `256×256` để chạy nhanh ~5–35s/ảnh).
+- Mọi kết quả đo đạc tự động lưu vào `demo/output/` (`bao_cao_so_lieu.txt`, `hw_tile_sweep_benchmark.{txt,csv,json}`, `hw_cpu_speedup_benchmark.{txt,csv,json}`).
+
+### 1.4 Xem trình mô phỏng luồng dữ liệu tương tác (không cần cài phần mềm)
+
+Mở trực tiếp file [`docs/mo-phong-luong-du-lieu/index.html`](mo-phong-luong-du-lieu/index.html) bằng trình duyệt bất kỳ để xem minh họa kiến trúc xử lý tile & bộ nhớ URAM/DDR của Real-ESRGAN x2plus, cùng các sơ đồ PNG/SVG trong [`docs/so-do-luong-du-lieu/`](so-do-luong-du-lieu/).
 
 ---
 
@@ -69,7 +75,6 @@ python pc_aes_tool.py decrypt --wrong-key output/01_plate_sr2x.kvec
 2. **Kết nối KV260**:
    - Gắn thẻ nhớ vào khe SD trên Kria KV260, gạt công tắc boot về chế độ **SD Boot**.
    - Cắm USB UART mở **PuTTY / TeraTerm** tốc độ **`115200 8N1`**.
-   - Cắm dây LAN qua router (DHCP tự cấp IP) hoặc cắm trực tiếp tới laptop (cài IP tĩnh laptop `192.168.137.1`, Subnet `255.255.255.0`).
 3. **Khởi chạy trên Console KV260** (đăng nhập `root` / `root` hoặc `petalinux` rồi `sudo su`):
 
 ```sh
@@ -77,29 +82,28 @@ mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd   # nếu là mmcblk1p1 thì đ
 sh /mnt/sd/demo/start.sh
 ```
 
-`start.sh` tự dò giao diện mạng (`end0` hoặc `eth0`), thử nhận IP qua DHCP (`udhcpc`) và tự fallback về `192.168.137.2:8080` nếu nối trực tiếp LAN. Mở trình duyệt truy cập địa chỉ IP hiển thị trên PuTTY (hoặc chạy CLI bằng `python3 /mnt/sd/demo/kv260_demo.py`). Chi tiết thêm các cờ CLI xem ở [`HUONG_DAN_CHAY.md`](../kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md).
+> Trong `start.sh`, bạn dùng trực tiếp Menu `[0-6]` trên PuTTY (bao gồm Self-Test, 4-Stage Pipeline, Tile Sweep, ARM CPU Speedup, Batch Images, Decrypt `.kvec`). Khi tắt board nhớ chạy `umount /mnt/sd && poweroff`. Chi tiết xem ở [`HUONG_DAN_CHAY.md`](../kv260_sd_deploy/sd_card_root/demo/HUONG_DAN_CHAY.md).
 
 ---
 
 ## Phần 3 — Mở xem thiết kế, chỉnh sửa RTL & Build lại Bitstream (Vivado 2025.2)
 
-Toàn bộ IP đã được đóng gói sẵn trong [`Vivado/ip_repo_realesrgan_aes/`](../Vivado/ip_repo_realesrgan_aes/) kèm script tái tạo project độc lập (không phụ thuộc bất kỳ đường dẫn máy cũ nào).
+Toàn bộ **Vivado Project (`Vivado/project/project.xpr`)**, **Block Design (`realesrgan_aes_soc.bd`)**, **IP Catalog (`Vivado/ip_repo_realesrgan_aes/`)**, **Báo cáo hậu thực thi (`impl_2/*.rpt`)** và script tái tạo độc lập đã được đóng gói đầy đủ.
 
-### 3.1 Tái tạo Vivado Project & Block Design từ con số 0
+### 3.1 Mở Vivado Project có sẵn hoặc tái tạo từ đầu
 
-> **Lưu ý trên Windows**: Do giới hạn đường dẫn 260 ký tự của Vivado trên Windows, nên đặt thư mục repo ở đường dẫn ngắn (ví dụ `D:\realesrgan-aes-kv260-soc` hoặc `C:\src\realesrgan-aes-kv260-soc`, dưới ~70 ký tự) trước khi chạy Vivado.
+> **Lưu ý trên Windows**: Do giới hạn đường dẫn 260 ký tự của Vivado trên Windows, hãy clone repo ở đường dẫn ngắn (ví dụ `D:\realesrgan-aes-kv260-soc` hoặc `C:\src\realesrgan-aes-kv260-soc`, dưới ~70 ký tự) trước khi mở Vivado. Nếu máy chưa cài sẵn Board Definition `xilinx.com:kv260_som:part0:1.4`, mở Vivado `Tools -> Vivado Store -> Boards` để tải Kria KV260 SOM.
 
-Từ thư mục gốc của repo:
+- **Mở trực tiếp project đã route (khuyên dùng để xem Block Design, sơ đồ mạch, báo cáo `impl_2`, hoặc chỉnh sửa IP)**:
+  ```powershell
+  vivado Vivado/project/project.xpr
+  ```
+  *(Khi bạn bấm `Generate Block Design` hoặc `Run Synthesis` lần đầu, Vivado sẽ tự tái sinh bộ nhớ cache OOC trong `project.cache` từ `.bd` và 6 file `.xci` có sẵn).*
 
-```powershell
-vivado -mode batch -nojournal -nolog -source Vivado/recreate_vivado_project.tcl
-```
-
-Lệnh này tự tạo project tại `Vivado/project/project.xpr` cho chip `xck26-sfvc784-2LV-c`, cấu hình PS KV260 (`pl_clk0 = 100 MHz`, `pl_clk1 = 200 MHz`), gắn `constraints/kv260.xdc`, dựng Block Design `realesrgan_aes_soc`, ánh xạ địa chỉ AXI và chạy `validate_bd_design`. Sau đó bạn mở giao diện đồ họa để xem sơ đồ khối hoặc sửa kết nối:
-
-```powershell
-vivado Vivado/project/project.xpr
-```
+- **Hoặc tái tạo sạch hoàn toàn Project & Block Design bằng 1 lệnh Tcl (0 phụ thuộc ngoài)**:
+  ```powershell
+  vivado -mode batch -nojournal -nolog -source Vivado/recreate_vivado_project.tcl
+  ```
 
 ### 3.2 Quy trình chỉnh sửa RTL Real-ESRGAN và Build Bitstream + XSA mới
 
@@ -120,9 +124,14 @@ Kết quả build mới sẽ tự động cập nhật vào:
 - `Vivado/hw_export/realesrgan_aes_soc_wrapper.xsa` & `realesrgan_aes_soc.hwh`
 - `kv260_sd_deploy/sd_card_root/system.bit`
 
+### 3.3 Lập trình C / C++ Bare-metal, Linux Userspace hoặc PYNQ
+
+- **C Register Headers**: [`handover/realesrgan_regs.h`](../handover/realesrgan_regs.h) (`0xA000_0000`, thuần v1 CSR `0x00..0x3C`, `1,310,720 B` local workspace) và [`handover/aes_gcm_regs.h`](../handover/aes_gcm_regs.h) (`0xA001_0000`).
+- **PYNQ Python Runner**: [`ip/realesrgan_x2plus/run_board.py`](../ip/realesrgan_x2plus/run_board.py) (chỉ cần ghép `realesrgan_aes_soc_wrapper.bit` + `realesrgan_aes_soc.hwh` cùng tên gốc).
+
 ---
 
-## Phần 4 — Mô phỏng Vivado XSim, Đóng gói trọng số & PetaLinux
+## Phần 4 — Mô phỏng Vivado XSim, Hiệu chuẩn / Đóng gói INT8 & PetaLinux
 
 ### 4.1 Mô phỏng kiểm chứng RTL bằng Vivado XSim
 
@@ -139,9 +148,10 @@ python ip/realesrgan_x2plus/tb/run_xsim_hw.py --local-bytes 4096 --burst-beats 1
 python ip/realesrgan_x2plus/tb/run_xsim_hw.py --vivado-bin "C:\Xilinx\Vivado\2025.2\bin" --local-bytes 4096
 ```
 
-### 4.2 Đóng gói lại trọng số INT8 & tạo fixture mô phỏng mới
+### 4.2 Hiệu chuẩn INT8, đóng gói lại trọng số & tạo fixture mô phỏng mới
 
-Kho chứa sẵn trọng số tham chiếu tại [`ip/realesrgan_x2plus/reference/`](../ip/realesrgan_x2plus/reference/) (`x2plus_int8_reference.zip` và `vector_01.npz`):
+- Mã nguồn mạng FP32 (`models/fp32/rrdbnet_arch.py`, `model.py`) và script hiệu chuẩn lượng tử hóa INT8 (`simulation/int8-reference/run.py`) đều đi kèm trong repo.
+- Kho chứa sẵn gói tham chiếu đã hiệu chuẩn tại [`ip/realesrgan_x2plus/reference/`](../ip/realesrgan_x2plus/reference/) (`x2plus_int8_reference.zip` và `vector_01.npz`):
 
 ```powershell
 # Cần cài numpy, pillow, torch

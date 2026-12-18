@@ -16,58 +16,55 @@ sudo su
 mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd
 ```
 
-## 2. Bộ 2 tool xử lý ảnh ngay trong `demo\images\` (trên Windows PC)
-- **Đổi `.jpg`/`.bmp`/`.webp` $\rightarrow$ `.png` (giữ 100% độ phân giải gốc):**
-  1. Copy ảnh bất kỳ (ví dụ `xe_cua_toi.jpg`) vào `demo\images\`.
-  2. **Nhấp đúp `CHUYEN_ANH_PNG.bat`** *(lưu PNG không nén mất dữ liệu, giữ nguyên 100% độ phân giải gốc, cất ảnh gốc vào `_originals\`)*.
-- **Thu nhỏ ảnh lớn xuống đúng 1 tile (`<= 256×256 px`, chạy nhanh ~10–35s trên KV260):**
-  - **Cách 1 (Kéo-thả):** Kéo thẳng 1 hoặc nhiều ảnh (`.png`/`.jpg`) thả lên **`DOWNSCALE_1_TILE.bat`** $\rightarrow$ tự tạo `<tên>_1tile.png` giữ đúng tỉ lệ khung hình.
-  - **Cách 2 (Nhấp đúp):** Nhấp đúp **`DOWNSCALE_1_TILE.bat`** để chọn số ảnh cần thu nhỏ (hoặc gõ `all`), chọn kích thước tối đa (`256` / `192` / `160`), tạo bản `*_1tile.png` hoặc thay thế bản gốc (có sao lưu vào `_originals_fullsize\`).
-- **Chạy ảnh mới trên KV260:**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode image --source xe_cua_toi
-  ```
-  *(Mọi số liệu đo đạc sau mỗi lần chạy tự động lưu vào **`demo/output/bao_cao_so_lieu.txt`** để viết báo cáo).*
+## 2. Mở giao diện chính ngay trên PuTTY (`[0-6]`)
+Chỉ cần một lệnh duy nhất:
+```sh
+sh /mnt/sd/demo/start.sh
+```
 
-## 3. Lệnh chạy siêu ngắn trên KV260 (gõ số `1..16` hoặc tên ngắn!)
-- **Mở Menu tương tác `[0-6]`:**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py
-  ```
-- **Tự kiểm tra mạch (`vector_01` + `AES TC16`):**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode selftest
-  ```
-- **Chạy 1 ảnh qua đủ 4 chặng (tự xuất luôn `*_sr2x_decrypted.png`):**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode image --source 1
-  python3 /mnt/sd/demo/kv260_demo.py --mode image --source 2
-  python3 /mnt/sd/demo/kv260_demo.py --mode image --source 03_cat
-  ```
-- **Benchmark nhiều ảnh (ví dụ 2 ảnh đầu hoặc 3 ảnh đầu):**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode bench --limit 2
-  python3 /mnt/sd/demo/kv260_demo.py --mode bench --limit 3
-  ```
-- **Giải mã riêng 1 file `.kvec` trên board (`--wrong-key` để test sai khóa):**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode decrypt --source 1
-  python3 /mnt/sd/demo/kv260_demo.py --mode decrypt --wrong-key --source 1
-  ```
-- **Chạy Video hoặc Web Dashboard LAN:**
-  ```sh
-  python3 /mnt/sd/demo/kv260_demo.py --mode video --source 3
-  sh /mnt/sd/demo/start.sh
-  ```
-- **Tắt an toàn trước khi rút thẻ nhớ:**
-  ```sh
-  umount /mnt/sd
-  poweroff
-  ```
+Menu chính `[0-6]` gồm 6 chức năng gọn nhẹ:
+- **`[1]` Board Health + Bit-Exact Self-Test**: Kiểm tra FPGA, clock `pl0`/`pl1`, `vector_01` Bit-Exact (`102,144/102,144 B`) & AES-256-GCM TC16.
+- **`[2]` Run Single Image 4-Stage Pipeline**: Chọn 1 ảnh `.png` + tùy chọn giả lập sửa 1-bit (`[y/N]`) $\rightarrow$ chạy đủ 4 chặng & xuất `*_sr2x_decrypted.png`, `*_compare.png`, `*_sr2x.kvec`, kèm thông số phần cứng (`hw_ms`, `GMAC/s`, `Out kPix/s`, `AES Speedup`).
+- **`[3]` FPGA Tile Sweep Benchmark**: Quét kích thước tile trên FPGA qua ngưỡng `1.25 MiB` URAM (`64x64..256x256` — nhanh 5 tile hoặc `full` 11 tile $\rightarrow$ `s/Tile`, `GMAC/s`, `GOPS`, `%Peak`, `GOPS/W`).
+- **`[4]` ARM CPU vs FPGA Speedup Benchmark**: Chạy mô hình INT8 (`cpu_int8_bench.c` / NumPy) trên CPU ARM Cortex-A53, kiểm tra Bit-Exact `0 / 102,144 B` và tính `Speedup` trực tiếp so với FPGA.
+- **`[5]` Batch Benchmark Images**: Đo `N` hoặc toàn bộ ảnh trong `demo/images/`, xuất bảng PuTTY gọn theo thông số phần cứng & AES-256-GCM.
+- **`[6]` Decrypt & Verify .kvec on Board**: Chọn file `.kvec` bất kỳ để giải mã ra PNG ngay trên board (có tùy chọn test sai khóa 1-bit).
+- **`[0]` Exit**: Thoát an toàn.
+
+Mọi kết quả tự động xuất vào `demo/output/` (`bao_cao_so_lieu.txt`, `hw_tile_sweep_benchmark.{txt,csv,json}`, `hw_cpu_speedup_benchmark.{txt,csv,json}`).
+
+Tắt board an toàn trước khi rút thẻ nhớ:
+```sh
+umount /mnt/sd
+poweroff
+```
 
 ---
 
-## 4. Danh sách 16 ảnh mẫu trong `demo/images/`
+## 3. Bộ 2 tool chuẩn bị ảnh trên Windows PC (`demo\images\`)
+- **Đổi `.jpg`/`.bmp`/`.webp` $\rightarrow$ `.png` (giữ 100% độ phân giải gốc):**
+  1. Copy ảnh bất kỳ (ví dụ `xe_cua_toi.jpg`) vào `demo\images\`.
+  2. **Nhấp đúp `CHUYEN_ANH_PNG.bat`** *(lưu PNG không nén mất dữ liệu, cất ảnh gốc vào `_originals\`)*.
+- **Thu nhỏ ảnh lớn theo số tile chuẩn phần cứng KV260 (`DOWNSCALE_TILE.bat`):**
+  1. Nhấp đúp hoặc kéo-thả ảnh lên **`DOWNSCALE_TILE.bat`** $\rightarrow$ chọn số tile mục tiêu (`8, 6, 3, 2, 1` hoặc tùy chỉnh px).
+  2. Chạy trên KV260 bằng cách chọn mục **`[2]`** trong `sh /mnt/sd/demo/start.sh`.
+
+---
+
+## 4. Tùy chọn dòng lệnh nhanh (khi cần chạy thẳng không qua menu)
+```sh
+python3 /mnt/sd/demo/kv260_demo.py --mode selftest
+python3 /mnt/sd/demo/kv260_demo.py --mode image --source 1
+python3 /mnt/sd/demo/kv260_demo.py --mode sweep --tiles 64x64,112x76,128x128,160x160,256x256
+python3 /mnt/sd/demo/kv260_demo.py --mode cpu --cpu-tiles 112x76 --cpu-rrdb 23 --cpu-threads 4
+python3 /mnt/sd/demo/kv260_demo.py --mode bench --limit 3
+python3 /mnt/sd/demo/kv260_demo.py --mode decrypt --source 1
+python3 /mnt/sd/demo/kv260_demo.py --mode decrypt --wrong-key --source 1
+```
+
+---
+
+## 5. Danh sách 16 ảnh mẫu trong `demo/images/`
 
 | Số | Tên file | Kích thước | Ghi chú |
 | :---: | :--- | :---: | :--- |
@@ -87,14 +84,3 @@ mkdir -p /mnt/sd && mount /dev/mmcblk0p1 /mnt/sd
 | `14` | `14_car2.png` | `480×360` | Xe ô tô góc cận |
 | `15` | `15_ost.png` | `448×360` | Phong cảnh OST009 |
 | `16` | `16_small.png` | `220×220` | Ảnh nhỏ vừa (~26s) |
-
----
-
-## 5. Chức năng Menu `[0-6]`
-- **`[1]` Self-Test**: Kiểm tra FPGA, clock, `vector_01` Bit-Exact (`102144/102144`) & AES TC16.
-- **`[2]` Single Image**: Chọn 1 ảnh `.png` + chọn thử sửa 1-bit (`[y/N]`) $\rightarrow$ chạy đủ 4 chặng & xuất PNG giải mã.
-- **`[3]` Benchmark Images**: Đo `N` ảnh, in bảng & khung `TONG KET BENCHMARK`.
-- **`[4]` Video Sequence**: Chạy 1 trong 3 clip video (`1..3`).
-- **`[5]` Web Dashboard**: Giao diện trình duyệt qua LAN (cổng `8080`, hỗ trợ khoanh vùng ROI 2×/4×).
-- **`[6]` Decrypt .kvec on Board**: Chọn file `.kvec` bất kỳ để giải mã ra PNG trực tiếp trên board.
-- **`[0]` Exit**: Thoát an toàn.

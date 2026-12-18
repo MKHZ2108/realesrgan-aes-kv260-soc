@@ -1,23 +1,44 @@
-# Vivado generated projects, runs & XSim outputs
-Vivado/project/
+# Vivado runtime caches, intermediates & stale runs (keep project.xpr, project.srcs, top BD gen wrapper/HWH, impl_2 .bit/.rpt)
 Vivado/*.log
 Vivado/*.jou
 Vivado/*.str
+Vivado/project/project.cache/
+Vivado/project/project.ip_user_files/
+Vivado/project/project.sim/
+Vivado/project/project.hw/
+Vivado/project/.Xil/
+Vivado/project/*.log
+Vivado/project/*.jou
+Vivado/project/*.str
+Vivado/project/*.xpr.bak
+Vivado/project/project.gen/realesrgan_aes_soc/bd/realesrgan_aes_soc/ip/
+Vivado/project/project.gen/realesrgan_aes_soc/bd/realesrgan_aes_soc/ipshared/
+Vivado/project/project.runs/*
+!Vivado/project/project.runs/impl_2/
+Vivado/project/project.runs/impl_2/*
+!Vivado/project/project.runs/impl_2/*.bit
+!Vivado/project/project.runs/impl_2/*.rpt
+!Vivado/project/project.runs/realesrgan_aes_soc_synth/
+Vivado/project/project.runs/realesrgan_aes_soc_synth/*
+!Vivado/project/project.runs/realesrgan_aes_soc_synth/*.rpt
+
+# XSim & temporary outputs
 ip/realesrgan_x2plus/out/
 **/xsim.dir/
 **/.Xil/
+*.dcp
 *.jou
 *.log
 *.str
 *.pb
 *.wdb
+dfx_runtime.txt
 
-# Python caches
+# Python & C benchmark caches
 **/__pycache__/
 *.py[cod]
 *.egg-info/
-
-# Runtime demo outputs & image helper backups (keep output folder via .gitkeep)
+*.exe
 kv260_sd_deploy/sd_card_root/demo/output/*
 !kv260_sd_deploy/sd_card_root/demo/output/.gitkeep
 kv260_sd_deploy/sd_card_root/demo/images/_originals/
@@ -29,9 +50,8 @@ Thumbs.db
 desktop.ini
 *.tmp
 
-# Keys & sensitive credentials
+# Keys, sensitive credentials & oversized FIT image (stored in Release v1.0.0)
 *.pem
 *.key
 .petalinux_ssh*
-dfx_runtime.txt
 kv260_sd_deploy/sd_card_root/image.ub

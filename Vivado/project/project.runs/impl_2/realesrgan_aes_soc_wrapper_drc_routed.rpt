@@ -1,0 +1,146 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Wed Dec  9 06:09:28 2026
+| Host         : Ngoclaptop running 64-bit major release  (build 9200)
+| Command      : report_drc -file realesrgan_aes_soc_wrapper_drc_routed.rpt -pb realesrgan_aes_soc_wrapper_drc_routed.pb -rpx realesrgan_aes_soc_wrapper_drc_routed.rpx
+| Design       : realesrgan_aes_soc_wrapper
+| Device       : xck26-sfvc784-2LV-c
+| Speed File   : -2LV
+| Design State : Fully Routed
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Report DRC
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+           Ruledeck: default
+             Max checks: <unlimited>
+             Checks found: 22
++--------+----------+------------------------+--------+
+| Rule   | Severity | Description            | Checks |
++--------+----------+------------------------+--------+
+| DPOP-4 | Warning  | MREG Output pipelining | 22     |
++--------+----------+------------------------+--------+
+
+2. REPORT DETAILS
+-----------------
+DPOP-4#1 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[0].rq_hl_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[0].rq_hl_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#2 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[0].rq_lh_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[0].rq_lh_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#3 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[1].rq_hl_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[1].rq_hl_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#4 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[1].rq_lh_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[1].rq_lh_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#5 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[2].rq_hl_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[2].rq_hl_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#6 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[2].rq_lh_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[2].rq_lh_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#7 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[3].rq_hl_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[3].rq_hl_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#8 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[3].rq_lh_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_conv/u_requant/gen_px[3].rq_lh_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#9 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[1].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[1].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#10 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[1].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[1].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#11 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[2].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[2].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#12 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[2].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[2].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#13 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[3].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[3].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#14 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[3].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[3].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#15 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[4].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[4].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#16 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[4].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[4].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#17 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[5].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[5].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#18 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[5].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[5].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#19 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[6].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[6].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#20 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[6].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[6].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#21 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[7].a_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[7].a_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-4#22 Warning
+MREG Output pipelining  
+DSP realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[7].b_lo_p_reg multiplier stage realesrgan_aes_soc_i/R_ESRGAN_ACCELERATOR/inst/u_esrgan_top/u_ctrl/u_simd/gen_add_lane[7].b_lo_p_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+

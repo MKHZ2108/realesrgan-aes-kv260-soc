@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="diagram-title diagram-deck">
+<title id="diagram-title">Line buffer, 9 tap và mảng systolic</title><desc id="diagram-deck">Ví dụ đường dữ liệu của lớp 2–5 · một vector vào 16 × INT8, một vector ra 16 × INT8.</desc>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#075cc6"/></marker>
+<marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#087a74"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7045a0"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#aa501c"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a8353f"/></marker>
+</defs>
+<rect x="0" y="0" width="1680" height="1050" rx="0" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1680" height="138" rx="0" fill="#122841" stroke="none" stroke-width="1.5"/>
+<text x="48" y="36" fill="#8fd5d1" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start">ECBSR-M4C16  /  02  KIẾN TRÚC MỘT LỚP</text>
+<text x="48" y="85" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="45" font-weight="700" text-anchor="start">Line buffer, 9 tap và mảng systolic</text>
+<text x="49" y="116" fill="#d3e0ec" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start">Ví dụ đường dữ liệu của lớp 2–5 · một vector vào 16 × INT8, một vector ra 16 × INT8.</text>
+<text x="44" y="164" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">ĐƯỜNG ĐI CỦA MỘT VECTOR QUA MỘT LỚP</text>
+<rect x="44" y="180" width="300" height="146" rx="13" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<rect x="58" y="196" width="5" height="27" rx="2" fill="#075cc6" stroke="none" stroke-width="1.5"/>
+<text x="73" y="217" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Line buffer</text>
+<text x="64" y="250" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">4 khe hàng quay vòng</text>
+<text x="64" y="277" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Đọc 1 vector ở (src_y, src_x)</text>
+<rect x="64" y="286" width="260" height="29" rx="7" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="194.0" y="306" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Ô chứa 16 × INT8</text>
+<rect x="367" y="180" width="300" height="146" rx="13" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<rect x="381" y="196" width="5" height="27" rx="2" fill="#075cc6" stroke="none" stroke-width="1.5"/>
+<text x="396" y="217" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Chọn tap + padding</text>
+<text x="387" y="250" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">(src_y, src_x) = (y+dy,x+dx)</text>
+<text x="387" y="277" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Ra ngoài biên → vector 0</text>
+<rect x="387" y="286" width="260" height="29" rx="7" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="517.0" y="306" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Tap 0…8</text>
+<polyline points="346,251 364,251" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<rect x="690" y="180" width="300" height="146" rx="13" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<rect x="704" y="196" width="5" height="27" rx="2" fill="#087a74" stroke="none" stroke-width="1.5"/>
+<text x="719" y="217" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Skew → PE → deskew</text>
+<text x="710" y="250" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Căn nhịp vào theo hàng PE</text>
+<text x="710" y="277" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Căn lại các kênh ở đầu ra</text>
+<rect x="710" y="286" width="260" height="29" rx="7" fill="#e3f6f2" stroke="none" stroke-width="1.5"/>
+<text x="840.0" y="306" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">1 vector tổng / tap</text>
+<polyline points="669,251 687,251" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<rect x="1013" y="180" width="300" height="146" rx="13" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<rect x="1027" y="196" width="5" height="27" rx="2" fill="#aa501c" stroke="none" stroke-width="1.5"/>
+<text x="1042" y="217" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">RAM tổng theo x</text>
+<text x="1033" y="250" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Cộng kết quả của 9 tap</text>
+<text x="1033" y="277" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Tái sử dụng RAM qua từng hàng</text>
+<rect x="1033" y="286" width="260" height="29" rx="7" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1163.0" y="306" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Ô chứa 16 × INT32</text>
+<polyline points="992,251 1010,251" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<rect x="1336" y="180" width="300" height="146" rx="13" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<rect x="1350" y="196" width="5" height="27" rx="2" fill="#7045a0" stroke="none" stroke-width="1.5"/>
+<text x="1365" y="217" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Post-process</text>
+<text x="1356" y="250" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Bias → requantize → PReLU</text>
+<text x="1356" y="277" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Lớp 6 dùng chế độ tuyến tính</text>
+<rect x="1356" y="286" width="260" height="29" rx="7" fill="#f2eafa" stroke="none" stroke-width="1.5"/>
+<text x="1486.0" y="306" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Phát vector sau tap 8</text>
+<polyline points="1315,251 1333,251" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<rect x="44" y="360" width="491" height="378" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="64" y="394" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Ghi line buffer · ví dụ W = 4</text>
+<text x="65" y="427" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start">Địa chỉ = (y mod 4) × 1024 + x</text>
+<text x="201" y="467" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle">x=0</text>
+<text x="277" y="467" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle">x=1</text>
+<text x="353" y="467" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle">x=2</text>
+<text x="429" y="467" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle">x=3</text>
+<text x="65" y="505" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Khe 0</text>
+<rect x="165" y="481" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="200.0" y="503.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">0</text>
+<rect x="241" y="481" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="276.0" y="503.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="317" y="481" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="352.0" y="503.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">2</text>
+<rect x="393" y="481" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="428.0" y="503.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">3</text>
+<text x="65" y="547" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Khe 1</text>
+<rect x="165" y="523" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="200.0" y="545.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">1024</text>
+<rect x="241" y="523" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="276.0" y="545.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">1025</text>
+<rect x="317" y="523" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="352.0" y="545.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">1026</text>
+<rect x="393" y="523" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="428.0" y="545.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">1027</text>
+<text x="65" y="589" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Khe 2</text>
+<rect x="165" y="565" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="200.0" y="587.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">2048</text>
+<rect x="241" y="565" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="276.0" y="587.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">2049</text>
+<rect x="317" y="565" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="352.0" y="587.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">2050</text>
+<rect x="393" y="565" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="428.0" y="587.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">2051</text>
+<text x="65" y="631" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Khe 3</text>
+<rect x="165" y="607" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="200.0" y="629.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">3072</text>
+<rect x="241" y="607" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="276.0" y="629.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">3073</text>
+<rect x="317" y="607" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="352.0" y="629.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">3074</text>
+<rect x="393" y="607" width="70" height="34" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="428.0" y="629.44" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">3075</text>
+<text x="65" y="681" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start">y = 0 → 1 → 2 → 3 → 4 quay lại khe 0</text>
+<text x="65" y="709" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Mỗi chu kỳ · 1 địa chỉ đọc + 1 địa chỉ ghi</text>
+<rect x="556" y="360" width="442" height="378" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="576" y="394" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Quét cửa sổ 3×3</text>
+<text x="576" y="427" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Tap theo hàng, góc trên trái trước</text>
+<rect x="580" y="448" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="638.5" y="476.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">0  (-1,-1)</text>
+<rect x="711" y="448" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="769.5" y="476.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">1  (-1,+0)</text>
+<rect x="842" y="448" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="900.5" y="476.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">2  (-1,+1)</text>
+<rect x="580" y="506" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="638.5" y="534.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">3  (+0,-1)</text>
+<rect x="711" y="506" width="117" height="45" rx="5" fill="#f2eafa" stroke="none" stroke-width="1.5"/>
+<text x="769.5" y="534.28" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">4  (+0,+0)</text>
+<rect x="842" y="506" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="900.5" y="534.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">5  (+0,+1)</text>
+<rect x="580" y="564" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="638.5" y="592.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">6  (+1,-1)</text>
+<rect x="711" y="564" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="769.5" y="592.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">7  (+1,+0)</text>
+<rect x="842" y="564" width="117" height="45" rx="5" fill="#e8f2ff" stroke="none" stroke-width="1.5"/>
+<text x="900.5" y="592.28" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="middle">8  (+1,+1)</text>
+<text x="576" y="650" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start">Với một hàng y, mỗi tap quét hết x:</text>
+<text x="576" y="678" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Tap 0: x=0…W−1 → Tap 1: x=0…W−1</text>
+<text x="576" y="706" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">… → Tap 8: x=0…W−1 → sang hàng y+1</text>
+<rect x="1019" y="360" width="617" height="378" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="1039" y="394" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Mảng PE · ví dụ minh họa 4×4</text>
+<text x="1138" y="423" fill="#075cc6" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">Activation chạy trái → phải</text>
+<text x="1370" y="423" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">Tổng tạm chạy xuống</text>
+<text x="1040" y="500" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Kênh vào 0</text>
+<polyline points="1139,495 1202,495" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1241,511 1241,523" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1271,495 1286,495" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1319,511 1319,523" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1349,495 1364,495" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1397,511 1397,523" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1427,495 1442,495" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1475,511 1475,523" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<text x="1040" y="548" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Kênh vào 1</text>
+<polyline points="1139,543 1202,543" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1241,559 1241,571" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1271,543 1286,543" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1319,559 1319,571" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1349,543 1364,543" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1397,559 1397,571" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1427,543 1442,543" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1475,559 1475,571" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<text x="1040" y="596" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Kênh vào 2</text>
+<polyline points="1139,591 1202,591" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1241,607 1241,619" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1271,591 1286,591" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1319,607 1319,619" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1349,591 1364,591" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1397,607 1397,619" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<polyline points="1427,591 1442,591" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1475,607 1475,619" fill="none" stroke="#087a74" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#t)"/>
+<text x="1040" y="644" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Kênh vào 3</text>
+<polyline points="1139,639 1202,639" fill="none" stroke="#075cc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1271,639 1286,639" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1349,639 1364,639" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<polyline points="1427,639 1442,639" fill="none" stroke="#075cc6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#b)"/>
+<rect x="1212" y="478" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1241.0" y="500.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">0,0</text>
+<rect x="1290" y="478" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1319.0" y="500.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">0,1</text>
+<rect x="1368" y="478" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1397.0" y="500.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">0,2</text>
+<rect x="1446" y="478" width="58" height="34" rx="5" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1475.0" y="500.1" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">0,3</text>
+<rect x="1212" y="526" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1241.0" y="548.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">1,0</text>
+<rect x="1290" y="526" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1319.0" y="548.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">1,1</text>
+<rect x="1368" y="526" width="58" height="34" rx="5" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1397.0" y="548.1" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">1,2</text>
+<rect x="1446" y="526" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1475.0" y="548.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">1,3</text>
+<rect x="1212" y="574" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1241.0" y="596.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">2,0</text>
+<rect x="1290" y="574" width="58" height="34" rx="5" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1319.0" y="596.1" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">2,1</text>
+<rect x="1368" y="574" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1397.0" y="596.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">2,2</text>
+<rect x="1446" y="574" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1475.0" y="596.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">2,3</text>
+<rect x="1212" y="622" width="58" height="34" rx="5" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="1241.0" y="644.1" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">3,0</text>
+<rect x="1290" y="622" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1319.0" y="644.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">3,1</text>
+<rect x="1368" y="622" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1397.0" y="644.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">3,2</text>
+<rect x="1446" y="622" width="58" height="34" rx="5" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="1475.0" y="644.1" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">3,3</text>
+<text x="1241" y="461" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">c=0</text>
+<text x="1241" y="678" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">PS0</text>
+<text x="1319" y="461" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">c=1</text>
+<text x="1319" y="678" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">PS1</text>
+<text x="1397" y="461" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">c=2</text>
+<text x="1397" y="678" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">PS2</text>
+<text x="1475" y="461" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">c=3</text>
+<text x="1475" y="678" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" text-anchor="middle">PS3</text>
+<text x="1040" y="710" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650" text-anchor="start">Ô cam: một đường chéo nạp trọng số có r+c = 3.</text>
+<rect x="44" y="757" width="1592" height="226" rx="16" fill="#ffffff" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="64" y="791" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" text-anchor="start">Hai bộ nhớ phục vụ phép tính ở một tọa độ (y,x)</text>
+<text x="67" y="828" fill="#087a74" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start">Weight RAM</text>
+<text x="67" y="856" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Địa chỉ = tap × C_IN + kênh vào r</text>
+<text x="67" y="883" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Mỗi word chứa mọi trọng số kênh ra c.</text>
+<text x="575" y="828" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start">RAM tổng tạm INT32 · địa chỉ x</text>
+<rect x="575" y="850" width="218" height="29" rx="7" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="684.0" y="870" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Tap 0 · bắt đầu từ 0</text>
+<rect x="813" y="850" width="256" height="29" rx="7" fill="#fff0e4" stroke="none" stroke-width="1.5"/>
+<text x="941.0" y="870" fill="#aa501c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Tap 1–7 · đọc, cộng, ghi</text>
+<rect x="1089" y="850" width="503" height="29" rx="7" fill="#f2eafa" stroke="none" stroke-width="1.5"/>
+<text x="1340.5" y="870" fill="#7045a0" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" text-anchor="middle">Tap 8 · cộng lần cuối rồi gửi post-process</text>
+<polyline points="796,865 810,865" fill="none" stroke="#aa501c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#o)"/>
+<polyline points="1072,865 1086,865" fill="none" stroke="#aa501c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#o)"/>
+<text x="67" y="943" fill="#132740" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start">Lớp 1 dùng 1×16 PE và lưu 1 kênh đầu vào mỗi địa chỉ. Lớp 6 dùng 16×4 PE và giữ 4 tổng tạm ở mỗi x.</text>
+<path d="M44 1008 H1636" stroke="#cad5e0" stroke-width="1.5"/>
+<text x="45" y="1033" fill="#475c72" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">Nguồn trong repo · ecbsr_layer_stage.sv · controller.sv · systolic_array.sv · skew_buffer.sv · sdp_ram.sv · post_process.sv</text>
+</svg>

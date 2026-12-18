@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBSR · Theo dấu pixel theo clock</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+  <header class="masthead">
+    <div><p class="eyebrow">ECBSR · FPGA DATAFLOW</p><h1>Theo dấu pixel theo clock</h1>
+      <p>Chọn một gói trong ảnh Y, theo dõi các lane byte, rồi mở từng lớp để xem địa chỉ RAM, tap và thanh ghi PE đổi ở cạnh lên.</p></div>
+    <div class="clockbox"><span>Cạnh lên thứ</span><strong id="clock">0</strong><span id="run-state" role="status">Đang dừng</span></div>
+  </header>
+  <section class="controls" aria-label="Điều khiển mô phỏng">
+    <div class="row">
+      <button id="play" class="primary">Chạy chậm</button><button id="step">+1 clock</button><button id="next">Đến sự kiện kế</button><button id="back">Về 1 clock</button><button id="reset">Chạy lại</button>
+      <label>Tốc độ <select id="speed"><option value="5">5 clock/s</option><option value="16">16 clock/s</option><option value="64">64 clock/s</option><option value="512">512 clock/s</option></select></label>
+      <label><input id="skip-idle" type="checkbox"> Nhảy tới sự kiện khi chạy</label>
+    </div>
+    <div class="row configuration">
+      <label>Kích thước Y <select id="shape"><option value="8,5">Rộng 8 × cao 5</option><option value="16,5">Rộng 16 × cao 5</option><option value="1,5">Rộng 1 × cao 5</option></select></label>
+      <label>Trọng số <select id="preset"><option value="demo">Mẫu minh họa</option><option value="zero">Tất cả bằng 0</option></select></label>
+      <label>Gói DDR → AXI <select id="packing"><option value="padded">Mỗi beat một Y ở lane 0</option><option value="packed">Driver nén Y liền byte</option></select></label>
+      <label class="ready"><input id="stall" type="checkbox"> Ép M_AXIS TREADY = 0</label>
+      <button id="stall-demo">Thử chặn 4 clock lúc có đầu ra</button>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="route-title">
+    <div class="heading"><div><p class="eyebrow">TOÀN HỆ THỐNG</p><h2 id="route-title">Các gói đang di chuyển</h2></div><span id="counts" class="badge"></span></div>
+    <div id="route" class="route" aria-label="Chọn điểm quan sát"></div>
+    <div id="ribbon" class="ribbon"></div>
+    <div class="two system">
+      <article><h3>DDR · chọn gói Y</h3><div id="input" class="pixel-grid"></div><p id="picked" class="muted"></p></article>
+      <article><div class="heading"><h3>DDR → Pixel Shuffle ×2</h3><span id="lost" class="badge"></span></div><div id="output" class="pixel-grid"></div><p id="output-info" class="muted"></p></article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="inspect-title">
+    <div class="heading"><div><p class="eyebrow">CHỤP TẠI CẠNH LÊN VỪA CHẠY</p><h2 id="inspect-title">Bên trong luồng dữ liệu</h2></div><label>Lớp đang soi <select id="layer"></select></label></div>
+    <div class="row inspect-controls"><label>Kênh vào <select id="ci"></select></label><label>Kênh ra <select id="co"></select></label><label><input id="watch" type="checkbox" checked> Sự kiện kế chỉ theo pixel chọn</label></div>
+    <div id="inspection"></div>
+  </section>
+  <section class="section log-section"><div class="heading"><div><p class="eyebrow">LỊCH SỬ</p><h2>Nhật ký lần theo gói</h2></div></div><div id="log" class="log"></div></section>
+  <details class="scope"><summary>Mô hình bám theo RTL ở đâu?</summary>
+    <p>Mô phỏng JavaScript theo cạnh clock của line RAM, controller, trọng số/activation skew, thanh ghi PE, deskew, RAM tích lũy, hậu xử lý và luồng ready/valid. Trọng số đã nạp trước, bias = 0, multiplier = 1, shift = 0, activation tuyến tính. Mẫu minh họa dùng tap trái và giữa ở lớp 1, giữ kênh ở lớp 2–5 và chọn bốn kênh ở lớp 6.</p>
+    <p>Mô hình khởi tạo thanh ghi PE bằng 0 để quan sát, đánh dấu ô RAM chưa ghi và dùng nguồn AXI lý tưởng. Chế độ nén minh họa cách RTL lấy lane thấp. Chế độ này và lưới ảnh nhận chưa mô phỏng lỗi DMA, bộ đệm driver hay dạng sóng Vivado/KV260. Lưới ảnh nhận diễn giải bốn lane thấp của mỗi beat đã bắt tay.</p>
+    <p>RTL tham chiếu <a href="../../rtl/accelerator_top_axi.sv">AXI</a> · <a href="../../rtl/ecbsr_layer_stage.sv">lớp Conv</a> · <a href="../../rtl/controller.sv">controller</a> · <a href="../../rtl/systolic_array.sv">mảng PE</a> · <a href="../../rtl/accelerator_top.sv">skip FIFO</a>.</p>
+  </details>
+</main>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
